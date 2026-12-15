@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Modifier
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import app.cash.paparazzi.detectEnvironment
 import com.alarmmeing.app.model.AppData
 import com.alarmmeing.app.ui.wonder.LocalWonderTime
 import com.alarmmeing.app.ui.wonder.WonderBackground
@@ -23,9 +22,6 @@ class Screenshots {
     val paparazzi = Paparazzi(
         deviceConfig = DeviceConfig.PIXEL_6.copy(softButtons = false),
         theme = "android:Theme.Material.NoActionBar",
-        environment = detectEnvironment().run {
-            copy(compileSdkVersion = 34, platformDir = platformDir.replace("35", "34"))
-        },
         maxPercentDifference = 100.0,
     )
 
