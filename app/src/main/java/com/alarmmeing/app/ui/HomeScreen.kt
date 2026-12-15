@@ -95,7 +95,7 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
         while (true) { delay(20_000); value = System.currentTimeMillis() }
     }
 
-    val permsOk = remember(resumeTick) { Perms.essentialsOk(ctx) }
+    val permsOk = remember(resumeTick) { runCatching { Perms.essentialsOk(ctx) }.getOrDefault(true) }
     val next = remember(data, resumeTick, now / 60_000) {
         runCatching { Planner.nextGroup(ctx, data, System.currentTimeMillis()) }.getOrDefault(emptyList())
     }

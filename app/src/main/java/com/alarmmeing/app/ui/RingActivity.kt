@@ -100,7 +100,7 @@ class RingActivity : ComponentActivity() {
 }
 
 @Composable
-private fun RingScreen(
+internal fun RingScreen(
     label: String,
     atMillis: Long,
     snoozeMinutes: Int,
