@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AlarmMEing</string>
+    <string name="widget_desc">This week, your next alarm and what is left today</string>
+</resources>

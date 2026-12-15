@@ -1,0 +1,208 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.alarmmeing.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.alarmmeing.app.alarm.Sounds
+import com.alarmmeing.app.data.Store
+import com.alarmmeing.app.logic.Fmt
+import com.alarmmeing.app.logic.Rotation
+import com.alarmmeing.app.model.Alarm
+import com.alarmmeing.app.model.AppData
+import com.alarmmeing.app.model.WeekMode
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.util.UUID
+
+@Composable
+fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val s = data.settings
+    val original = remember(id) { data.alarms.firstOrNull { it.id == id } }
+    var a by remember(id) { mutableStateOf(original ?: Alarm()) }
+    var showTime by remember { mutableStateOf(false) }
+    var showDate by remember { mutableStateOf(false) }
+    var showSound by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    val valid = a.date != null || a.days.isNotEmpty()
+
+    fun save(alarm: Alarm) {
+        Store.update(ctx) { d ->
+            val exists = d.alarms.any { it.id == alarm.id }
+            d.copy(
+                alarms = if (exists) d.alarms.map { if (it.id == alarm.id) alarm else it } else d.alarms + alarm,
+                settings = d.settings.copy(onboarded = true),
+            )
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            BackTopBar(if (original == null) "New alarm" else "Edit alarm", onBack = onDone) {
+                TextButton(enabled = valid, onClick = { save(a); onDone() }) { Text("Save") }
+            }
+        },
+    ) { pad ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(pad)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TextButton(onClick = { showTime = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(Fmt.time(a.hour, a.minute, s.use24h), fontSize = 56.sp, fontWeight = FontWeight.Light)
+            }
+            OutlinedTextField(
+                value = a.label,
+                onValueChange = { a = a.copy(label = it) },
+                label = { Text("Label") },
+                placeholder = { Text("Wake up, School run, Work…") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            SectionTitle("Repeat")
+            val oneTime = a.date != null
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = !oneTime,
+                    onClick = { a = a.copy(date = null) },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    label = { Text("Days of the week") },
+                )
+                SegmentedButton(
+                    selected = oneTime,
+                    onClick = { if (!oneTime) a = a.copy(date = LocalDate.now().plusDays(1)) },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    label = { Text("One date") },
+                )
+            }
+            if (!oneTime) {
+                DayPicker(a.days, s) { a = a.copy(days = it) }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { a = a.copy(days = DayOfWeek.values().filter { it.value <= 5 }.toSet()) }) { Text("Weekdays") }
+                    TextButton(onClick = { a = a.copy(days = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)) }) { Text("Weekends") }
+                    TextButton(onClick = { a = a.copy(days = DayOfWeek.values().toSet()) }) { Text("Every day") }
+                }
+                if (a.days.isEmpty()) Text("Pick at least one day", color = MaterialTheme.colorScheme.error)
+
+                if (s.rotationEnabled) {
+                    SectionTitle("Which weeks")
+                    WeekSelector(a.weeks, s) { a = a.copy(weeks = it) }
+                    Text(
+                        when (a.weeks) {
+                            WeekMode.EVERY -> "Rings every week."
+                            else -> "Rings only during ${Rotation.label(a.weeks, s)}. This week is ${Rotation.weekName(LocalDate.now(), s)}."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                OutlinedButton(onClick = { showDate = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(Fmt.date(a.date ?: LocalDate.now()))
+                }
+                Text(
+                    "Rings once, then switches itself off.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            SectionTitle("Sound & snooze")
+            ListItem(
+                headlineContent = { Text("Sound") },
+                supportingContent = { Text(Sounds.name(ctx, a.soundUri, s)) },
+                modifier = Modifier.tap { showSound = true },
+            )
+            SwitchRow("Vibrate", a.vibrate) { a = a.copy(vibrate = it) }
+            ChoiceRow(
+                title = "Snooze length",
+                value = a.snoozeMinutes,
+                options = listOf(null, 5, 9, 10, 15, 20, 30),
+                label = { m -> if (m == null) "App default (${s.defaultSnooze} min)" else "$m min" },
+                onPick = { a = a.copy(snoozeMinutes = it) },
+            )
+
+            if (original != null) {
+                SectionTitle("More")
+                if (s.rotationEnabled && a.date == null && a.weeks != WeekMode.EVERY) {
+                    val other = if (a.weeks == WeekMode.WEEK_A) WeekMode.WEEK_B else WeekMode.WEEK_A
+                    OutlinedButton(
+                        onClick = { save(a); save(a.copy(id = UUID.randomUUID().toString(), weeks = other)); onDone() },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Save + copy to ${Rotation.label(other, s)}") }
+                }
+                OutlinedButton(
+                    onClick = { save(a); save(a.copy(id = UUID.randomUUID().toString())); onDone() },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Save + duplicate") }
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Delete alarm") }
+            }
+            Spacer(Modifier.height(32.dp))
+        }
+    }
+
+    if (showTime) TimePick(a.hour, a.minute, s.use24h, onPick = { h, m -> a = a.copy(hour = h, minute = m) }, onDismiss = { showTime = false })
+    if (showDate) DatePick(a.date ?: LocalDate.now(), onPick = { a = a.copy(date = it) }, onDismiss = { showDate = false })
+    if (showSound) SoundPickerDialog(
+        current = a.soundUri,
+        settings = s,
+        allowAppDefault = true,
+        onPick = { a = a.copy(soundUri = it) },
+        onDismiss = { showSound = false },
+    )
+    if (confirmDelete) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("Delete this alarm?") },
+        text = { Text("${Fmt.time(a.hour, a.minute, s.use24h)} ${a.label}") },
+        confirmButton = {
+            TextButton(onClick = {
+                Store.update(ctx) { d -> d.copy(alarms = d.alarms.filter { it.id != a.id }) }
+                confirmDelete = false
+                onDone()
+            }) { Text("Delete") }
+        },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+    )
+}
