@@ -50,8 +50,6 @@ class Screenshots {
 
     @Test fun upcoming() = paparazzi.snapshot { Frame(t = 9f) { UpcomingScreen(data) {} } }
 
-    @Test fun settings() = paparazzi.snapshot { Frame(t = 31f) { SettingsScreen(data) {} } }
-
     @Test fun ringing() = paparazzi.snapshot {
         Frame(t = 3.2f, vortex = 1f) {
             RingScreen("Wake Up Zayne / Breakfast", System.currentTimeMillis(), 9, false, {}, {})

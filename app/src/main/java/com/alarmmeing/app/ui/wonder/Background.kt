@@ -280,8 +280,8 @@ private fun DrawScope.grin(w: Float, h: Float, t: Float, dp1: Float) {
     fun inner(u: Float) = cy + 2f * (1 - u) * u * gw * 0.22f
     val mouth = Path().apply {
         moveTo(cx - gw / 2, cy)
-        quadraticBezierTo(cx, cy + gw * 0.55f, cx + gw / 2, cy)
-        quadraticBezierTo(cx, cy + gw * 0.22f, cx - gw / 2, cy)
+        quadraticTo(cx, cy + gw * 0.55f, cx + gw / 2, cy)
+        quadraticTo(cx, cy + gw * 0.22f, cx - gw / 2, cy)
         close()
     }
     drawPath(mouth, Brush.horizontalGradient(listOf(W.magenta.a(0.10f * vis), W.rose.a(0.26f * vis), W.magenta.a(0.10f * vis)), cx - gw / 2, cx + gw / 2))
