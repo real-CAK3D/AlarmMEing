@@ -18,10 +18,18 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         val now = System.currentTimeMillis()
         val at = intent.getLongExtra(Scheduler.EXTRA_AT, now)
-        val data = Store.load(ctx)
-        val group = runCatching { Planner.nextGroup(ctx, data, at - 1000) }.getOrDefault(emptyList())
-        if (group.isNotEmpty() && group.first().atMillis <= at + 30_000L) {
-            AlarmService.start(ctx, group)
+        var after = maxOf(now, at)
+        try {
+            val data = Store.load(ctx)
+            val group = runCatching { Planner.nextGroup(ctx, data, at - 1000) }.getOrDefault(emptyList())
+            if (group.isEmpty() || group.first().atMillis > at + 30_000L) return
+            // Everything in the group rings now, so plan from the last item in it.
+            after = maxOf(now, group.maxOf { it.atMillis })
+            try {
+                AlarmService.start(ctx, group)
+            } catch (e: Exception) {
+                Notifs.backupAlarm(ctx, Planner.combinedLabel(group))
+            }
             val firedSnoozes = group.filter { it.kind == Kind.SNOOZE }.map { it.sourceId }.toSet()
             val firedAlarms = group.filter { it.kind == Kind.ALARM }.map { it.sourceId }.toSet()
             Store.update(ctx, reschedule = false) { d ->
@@ -31,8 +39,11 @@ class AlarmReceiver : BroadcastReceiver() {
                     alarms = d.alarms.map { if (it.id in firedAlarms && it.date != null) it.copy(enabled = false) else it },
                 )
             }
+        } catch (e: Exception) {
+            // Never let one failure stop future alarms from being scheduled.
+        } finally {
+            runCatching { Scheduler.reschedule(ctx, after = after) }
         }
-        Scheduler.reschedule(ctx, after = maxOf(now, at))
     }
 }
 

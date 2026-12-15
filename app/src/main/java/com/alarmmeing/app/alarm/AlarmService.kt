@@ -99,7 +99,7 @@ class AlarmService : Service() {
     }
 
     private fun acquireWakeLock(minutes: Int) {
-        if (wakeLock?.isHeld == true) return
+        runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
         val pm = getSystemService(PowerManager::class.java)
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AlarmMEing:ring").apply {
             setReferenceCounted(false)

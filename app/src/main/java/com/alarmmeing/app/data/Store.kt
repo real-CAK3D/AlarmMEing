@@ -30,11 +30,21 @@ object Store {
         }
     }
 
+    /** Device-protected storage, so alarms work after a reboot before the phone is unlocked. */
+    private fun dir(ctx: Context): File = ctx.createDeviceProtectedStorageContext().filesDir
+
     private fun read(ctx: Context): AppData {
-        val f = File(ctx.filesDir, FILE)
+        val f = File(dir(ctx), FILE)
+        if (!f.exists()) {
+            // One-time move from the old (credential-protected) location.
+            val old = File(ctx.filesDir, FILE)
+            if (runCatching { old.exists() }.getOrDefault(false)) {
+                runCatching { old.copyTo(f, overwrite = true); old.delete() }
+            }
+        }
         if (!f.exists()) return AppData()
         return runCatching { AppData.fromJson(JSONObject(f.readText())) }.getOrElse {
-            runCatching { f.copyTo(File(ctx.filesDir, "$FILE.corrupt"), overwrite = true) }
+            runCatching { f.copyTo(File(dir(ctx), "$FILE.corrupt"), overwrite = true) }
             AppData()
         }
     }
@@ -54,8 +64,8 @@ object Store {
 
     private fun write(ctx: Context, d: AppData) {
         val text = d.toJson().toString(2)
-        val target = File(ctx.filesDir, FILE)
-        val tmp = File(ctx.filesDir, "$FILE.tmp")
+        val target = File(dir(ctx), FILE)
+        val tmp = File(dir(ctx), "$FILE.tmp")
         tmp.writeText(text)
         if (!tmp.renameTo(target)) {
             target.writeText(text)

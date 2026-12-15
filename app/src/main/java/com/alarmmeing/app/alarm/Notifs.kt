@@ -14,6 +14,8 @@ import com.alarmmeing.app.ui.RingActivity
 object Notifs {
     const val CH_RINGING = "ringing_v1"
     const val ID_RINGING = 42
+    const val CH_BACKUP = "backup_v1"
+    const val ID_BACKUP = 43
 
     fun ensureChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -25,6 +27,38 @@ object Notifs {
             setBypassDnd(true)
         }
         nm.createNotificationChannel(ch)
+        val backup = NotificationChannel(CH_BACKUP, "Backup alarm", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Used only if the normal alarm screen can't start"
+            setSound(
+                android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI,
+                android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build(),
+            )
+            enableVibration(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            setBypassDnd(true)
+        }
+        nm.createNotificationChannel(backup)
+    }
+
+    /** Last-resort alarm: a notification that plays the phone's alarm sound itself. */
+    fun backupAlarm(ctx: Context, label: String) {
+        ensureChannels(ctx)
+        val open = PendingIntent.getActivity(
+            ctx, 13, Intent(ctx, com.alarmmeing.app.ui.MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = NotificationCompat.Builder(ctx, CH_BACKUP)
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setContentTitle(label)
+            .setContentText("Alarm")
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setFullScreenIntent(open, true)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        n.flags = n.flags or Notification.FLAG_INSISTENT
+        runCatching { ctx.getSystemService(NotificationManager::class.java).notify(ID_BACKUP, n) }
     }
 
     fun ringing(ctx: Context, r: AlarmService.Ringing, h24: Boolean): Notification {

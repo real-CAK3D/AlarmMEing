@@ -70,7 +70,7 @@ object Scheduler {
         val refresh = refreshPending(ctx)
         if (data.rules.any { it.enabled }) {
             am.setInexactRepeating(
-                AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR,
+                AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR,
                 AlarmManager.INTERVAL_HOUR, refresh,
             )
         } else {
