@@ -3,7 +3,6 @@ name: Build APK
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -34,10 +33,21 @@ jobs:
           echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}" >> "$GITHUB_ENV"
           echo "SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}" >> "$GITHUB_ENV"
 
+      - name: Pick version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="$(tr -d '[:space:]' < version.txt)"
+          # A push to main whose version.txt has no release yet becomes that release.
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]] && ! gh release view "v$V" >/dev/null 2>&1; then
+            echo "RELEASE=1" >> "$GITHUB_ENV"; VN="$V"
+          else
+            VN="$V-dev.$GITHUB_RUN_NUMBER"
+          fi
+          echo "VN=$VN" >> "$GITHUB_ENV"
+
       - name: Build
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then VN="${GITHUB_REF_NAME#v}"; else VN="0.0.${GITHUB_RUN_NUMBER}-dev"; fi
-          echo "VN=$VN" >> "$GITHUB_ENV"
           ./gradlew assembleRelease -PversionName="$VN" -PversionCode="$GITHUB_RUN_NUMBER" --stacktrace
           cp app/build/outputs/apk/release/app-release.apk "AlarmMEing-$VN.apk"
 
@@ -47,9 +57,9 @@ jobs:
           path: AlarmMEing-*.apk
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.RELEASE == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "AlarmMEing-$VN.apk" presets/*.json \
-            --title "AlarmMEing $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+          gh release create "v$VN" "AlarmMEing-$VN.apk" presets/*.json --target "$GITHUB_SHA" \
+            --title "AlarmMEing v$VN" --notes-file .github/release-notes.md

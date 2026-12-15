@@ -40,7 +40,7 @@ Import with **⋮ → Import schedule…**. Example: [`presets/my-schedule.json`
 
 ## Building
 
-Every push to `main` builds an APK (see the Actions tab). Pushing a tag like `v1.0.1` builds and publishes a release.
+Every push to `main` builds an APK (see the Actions tab). To publish a release, bump the number in `version.txt` (e.g. `1.0.1`) and push to `main`: the workflow builds it and creates release `v1.0.1` with the APK attached.
 
 ```sh
 ./gradlew assembleRelease
