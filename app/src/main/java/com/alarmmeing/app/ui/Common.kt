@@ -121,7 +121,7 @@ fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Uni
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, suit: String = "♦") {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, suit: String = "♦\uFE0E") {
     OrnateHeader(text, suit, modifier)
 }
 
@@ -171,12 +171,12 @@ fun WeekSelector(value: WeekMode, s: AppSettings, onPick: (WeekMode) -> Unit) {
 /** Days drawn as little playing cards: face-up (cream) when picked, glass when not. */
 @Composable
 fun DayPicker(days: Set<DayOfWeek>, s: AppSettings, onChange: (Set<DayOfWeek>) -> Unit) {
-    val suits = listOf("♥", "♠", "♦", "♣")
+    val suits = listOf("♥\uFE0E", "♠\uFE0E", "♦\uFE0E", "♣\uFE0E")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Fmt.weekOrder(s).forEachIndexed { i, d ->
             val on = d in days
             val suit = suits[i % 4]
-            val red = suit == "♥" || suit == "♦"
+            val red = suit == "♥\uFE0E" || suit == "♦\uFE0E"
             val shape = RoundedCornerShape(8.dp)
             Box(
                 Modifier

@@ -52,7 +52,7 @@ fun WonderBackground(modifier: Modifier = Modifier, vortex: Float = 0f) {
     val time = LocalWonderTime.current
     val measurer = rememberTextMeasurer(cacheSize = 8)
     val suits: List<TextLayoutResult> = remember(measurer) {
-        listOf("♠", "♥", "♦", "♣").map { measurer.measure(AnnotatedString(it), TextStyle(fontSize = 40.sp)) }
+        listOf("♠\uFE0E", "♥\uFE0E", "♦\uFE0E", "♣\uFE0E").map { measurer.measure(AnnotatedString(it), TextStyle(fontSize = 40.sp)) }
     }
     val clocks = remember {
         val r = Random(1865)

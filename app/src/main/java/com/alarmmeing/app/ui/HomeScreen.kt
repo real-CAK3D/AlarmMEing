@@ -119,9 +119,9 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     GlassPill("All", { filter = null }, selected = filter == null, height = 38.dp, fontSize = 14)
-                    GlassPill("♥ ${s.weekAName}", { filter = WeekMode.WEEK_A }, selected = filter == WeekMode.WEEK_A, height = 38.dp, fontSize = 14)
-                    GlassPill("♠ ${s.weekBName}", { filter = WeekMode.WEEK_B }, selected = filter == WeekMode.WEEK_B, height = 38.dp, fontSize = 14)
-                    GlassPill("♦ Every week", { filter = WeekMode.EVERY }, selected = filter == WeekMode.EVERY, height = 38.dp, fontSize = 14)
+                    GlassPill("♥\uFE0E ${s.weekAName}", { filter = WeekMode.WEEK_A }, selected = filter == WeekMode.WEEK_A, height = 38.dp, fontSize = 14)
+                    GlassPill("♠\uFE0E ${s.weekBName}", { filter = WeekMode.WEEK_B }, selected = filter == WeekMode.WEEK_B, height = 38.dp, fontSize = 14)
+                    GlassPill("♦\uFE0E Every week", { filter = WeekMode.EVERY }, selected = filter == WeekMode.EVERY, height = 38.dp, fontSize = 14)
                 }
             }
 
@@ -154,11 +154,11 @@ private fun HomeHeader(nav: (String) -> Unit, onImport: () -> Unit, onExport: ()
                 Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = W.cream)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("♦  Next two weeks") }, onClick = { menu = false; nav("upcoming") })
-                DropdownMenuItem(text = { Text("♥  Calendar alarms") }, onClick = { menu = false; nav("calendar") })
-                DropdownMenuItem(text = { Text("♠  Settings") }, onClick = { menu = false; nav("settings") })
-                DropdownMenuItem(text = { Text("♣  Import schedule…") }, onClick = { menu = false; onImport() })
-                DropdownMenuItem(text = { Text("♣  Back up schedule…") }, onClick = { menu = false; onExport() })
+                DropdownMenuItem(text = { Text("♦\uFE0E  Next two weeks") }, onClick = { menu = false; nav("upcoming") })
+                DropdownMenuItem(text = { Text("♥\uFE0E  Calendar alarms") }, onClick = { menu = false; nav("calendar") })
+                DropdownMenuItem(text = { Text("♠\uFE0E  Settings") }, onClick = { menu = false; nav("settings") })
+                DropdownMenuItem(text = { Text("♣\uFE0E  Import schedule…") }, onClick = { menu = false; onImport() })
+                DropdownMenuItem(text = { Text("♣\uFE0E  Back up schedule…") }, onClick = { menu = false; onExport() })
             }
         }
     }
@@ -175,7 +175,7 @@ private fun alarmSections(alarms: List<Alarm>, s: AppSettings, filter: WeekMode?
     val repeating = alarms.filter { it.date == null }
     val out = mutableListOf<Section>()
     if (!s.rotationEnabled) {
-        if (repeating.isNotEmpty()) out += Section("Your alarms", "♦", repeating.sortedWith(sortKey))
+        if (repeating.isNotEmpty()) out += Section("Your alarms", "♦\uFE0E", repeating.sortedWith(sortKey))
     } else {
         val modes = listOf(WeekMode.WEEK_A, WeekMode.WEEK_B, WeekMode.EVERY).filter { filter == null || it == filter }
         for (m in modes) {
@@ -348,7 +348,7 @@ private fun LookingGlassCard(s: AppSettings) {
 private fun PermissionBanner(onFix: () -> Unit) {
     GlassCard(modifier = Modifier.fillMaxWidth(), tint = W.rose, glow = W.rose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("♠", fontSize = 26.sp, color = W.rose)
+            Text("♠\uFE0E", fontSize = 26.sp, color = W.rose)
             Spacer(Modifier.width(12.dp))
             Text(
                 "Off with their heads! Alarms may not ring until a few phone settings are allowed.",

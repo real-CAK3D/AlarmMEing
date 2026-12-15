@@ -77,7 +77,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // ---------- Rotation ----------
-            SectionTitle("Every-other-week rotation", suit = "♥")
+            SectionTitle("Every-other-week rotation", suit = "♥\uFE0E")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SwitchRow(
                 "Two-week rotation", s.rotationEnabled,
@@ -127,7 +127,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Skip days ----------
             } }
-            SectionTitle("Skip days", suit = "♣")
+            SectionTitle("Skip days", suit = "♣\uFE0E")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val skips = s.skipDates.filter { !it.isBefore(LocalDate.now()) }.sorted()
             if (skips.isEmpty()) Text("No skip days. Alarms ring as normal.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -143,7 +143,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Sound ----------
             } }
-            SectionTitle("Ringing", suit = "♦")
+            SectionTitle("Ringing", suit = "♦\uFE0E")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             WItem(
                 headlineContent = { Text("Default sound") },
@@ -161,7 +161,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Phone settings ----------
             } }
-            SectionTitle("Phone settings", suit = "♠")
+            SectionTitle("Phone settings", suit = "♠\uFE0E")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val t = tick // re-read after returning from system screens
             PermRow("Notifications", "Needed to show the ringing alarm", t >= 0 && Perms.notifications(ctx)) {

@@ -2,6 +2,13 @@
 
 An Android alarm clock built for **every-other-week schedules** — custody weeks, rotating shifts, A/B school weeks — that stock clock apps can't handle.
 
+<p align="center">
+  <img src="https://github.com/real-CAK3D/AlarmMEing/raw/screenshots/com.alarmmeing.app.ui_Screenshots_home.png" width="24%" alt="Home" />
+  <img src="https://github.com/real-CAK3D/AlarmMEing/raw/screenshots/com.alarmmeing.app.ui_Screenshots_editAlarm.png" width="24%" alt="Edit alarm" />
+  <img src="https://github.com/real-CAK3D/AlarmMEing/raw/screenshots/com.alarmmeing.app.ui_Screenshots_upcoming.png" width="24%" alt="Next two weeks" />
+  <img src="https://github.com/real-CAK3D/AlarmMEing/raw/screenshots/com.alarmmeing.app.ui_Screenshots_ringing.png" width="24%" alt="Ringing" />
+</p>
+
 ## What it does
 
 - **Two-week rotation.** Name your weeks (e.g. "Kid's Week" / "My Week"). Each alarm rings on Week A, Week B, or every week. The rotation is counted from a fixed date, so it never drifts at New Year (even/odd week numbers break in 53-week years like 2026).

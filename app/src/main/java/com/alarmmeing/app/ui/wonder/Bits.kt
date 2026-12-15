@@ -36,17 +36,17 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 fun suitFor(mode: WeekMode?): String = when (mode) {
-    WeekMode.WEEK_A -> "♥"
-    WeekMode.WEEK_B -> "♠"
-    WeekMode.EVERY -> "♦"
-    null -> "♣"
+    WeekMode.WEEK_A -> "♥\uFE0E"
+    WeekMode.WEEK_B -> "♠\uFE0E"
+    WeekMode.EVERY -> "♦\uFE0E"
+    null -> "♣\uFE0E"
 }
 
-/** ♥ SECTION NAME ───────── with a gold hairline. */
+/** ♥\uFE0E SECTION NAME ───────── with a gold hairline. */
 @Composable
-fun OrnateHeader(text: String, suit: String = "♦", modifier: Modifier = Modifier, trailing: String? = null) {
+fun OrnateHeader(text: String, suit: String = "♦\uFE0E", modifier: Modifier = Modifier, trailing: String? = null) {
     Row(modifier.padding(top = 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(suit, color = if (suit == "♥" || suit == "♦") W.rose else W.lavender, fontSize = 14.sp)
+        Text(suit, color = if (suit == "♥\uFE0E" || suit == "♦\uFE0E") W.rose else W.lavender, fontSize = 14.sp)
         Spacer(Modifier.width(8.dp))
         Text(
             text.uppercase(), fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 13.sp,
