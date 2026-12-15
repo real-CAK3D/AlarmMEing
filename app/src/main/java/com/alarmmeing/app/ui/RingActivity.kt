@@ -131,7 +131,6 @@ internal fun RingScreen(
         if (host != Host.RABBIT) {
             HostScene(host, Modifier.size(320.dp))
         } else Box(Modifier.size(320.dp), contentAlignment = Alignment.TopCenter) {
-        HostScene(Host.RABBIT, Modifier.fillMaxSize())
         // The swinging pocket watch on its chain, with a pulsing halo.
         Box(
             Modifier
@@ -172,6 +171,8 @@ internal fun RingScreen(
             }
             PocketWatch(Modifier.size(230.dp).padding(bottom = 4.dp), live = true)
         }
+        // The White Rabbit dashes past in front of his watch.
+        HostScene(Host.RABBIT, Modifier.fillMaxSize())
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

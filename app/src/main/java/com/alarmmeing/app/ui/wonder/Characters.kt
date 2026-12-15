@@ -284,7 +284,7 @@ fun DrawScope.drawCaterpillar(c: Offset, s: Float, t: Float, alpha: Float = 1f) 
         // Smoke rings.
         for (i in 0 until 4) {
             val f = ((t * 0.3f + i / 4f) % 1f)
-            ov(W.cream.a(0.5f * (1f - f) * alpha), 0.22f + f * 0.15f, -0.6f - f * 0.6f, 0.1f + f * 0.3f, 0.05f + f * 0.12f, style = Stroke(0.02f))
+            ov(W.cream.a(0.5f * (1f - f) * alpha), 0.22f + f * 0.12f, -0.55f - f * 0.35f, 0.08f + f * 0.22f, 0.04f + f * 0.09f, style = Stroke(0.02f))
         }
         // Hookah.
         drawRoundRect(W.violet.a(0.8f * alpha), Offset(0.32f, -0.38f), Size(0.13f, 0.12f), androidx.compose.ui.geometry.CornerRadius(0.05f))

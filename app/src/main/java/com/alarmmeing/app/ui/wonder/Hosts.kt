@@ -79,7 +79,7 @@ fun HostScene(host: Host, modifier: Modifier = Modifier) {
             when (host) {
                 Host.RABBIT -> {
                     // Runs in place under the watch (the watch itself is drawn by the ring screen).
-                    drawRabbit(c + Offset(0f, d * 0.38f), d * 0.34f, t * 0.5f)
+                    drawRabbit(c + Offset(d * 0.22f, d * 0.4f), d * 0.27f, t * 0.5f)
                 }
                 Host.CHESHIRE -> {
                     // Fades from the tail inwards, leaving the grin, then comes back.
@@ -114,7 +114,7 @@ fun HostScene(host: Host, modifier: Modifier = Modifier) {
                 Host.ALICE -> {
                     for (i in 0 until 3) {
                         val a = t * 0.5f + i * 2f * PI.toFloat() / 3f
-                        val p = c + Offset(cos(a) * d * 0.38f, sin(a) * d * 0.38f)
+                        val p = c + Offset(cos(a) * d * 0.47f, sin(a) * d * 0.47f)
                         when (i) {
                             0 -> drawDrinkMe(p, d * 0.18f, m = m, rotation = t * 30f)
                             1 -> drawTeacup(p, d * 0.16f, t, rotation = t * -40f)
