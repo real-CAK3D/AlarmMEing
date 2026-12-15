@@ -284,10 +284,10 @@ private fun DrawScope.keyhole(c: Offset, r: Float, col: Color) {
 private fun smooth(x: Float): Float { val v = x.coerceIn(0f, 1f); return v * v * (3f - 2f * v) }
 
 private fun DrawScope.cheshireCameo(w: Float, h: Float, t: Float) {
-    val period = 30f
-    val q = ((t % period) - 12f) / 14f // visible for 14 s of every 30
+    val period = 45f
+    val q = ((t % period) - 25f) / 11f // visible for 11 s of every 45
     if (q < 0f || q > 1f) return
-    fun part(appear: Float, vanish: Float) = (smooth((q - appear) / 0.1f) * (1f - smooth((q - vanish) / 0.08f))) * 0.6f
+    fun part(appear: Float, vanish: Float) = (smooth((q - appear) / 0.1f) * (1f - smooth((q - vanish) / 0.08f))) * 0.4f
     val r = Random(floor(t / period).toInt() + 3)
     val c = Offset(w * (0.25f + r.nextFloat() * 0.5f), h * (0.28f + r.nextFloat() * 0.35f))
     drawCheshire(
