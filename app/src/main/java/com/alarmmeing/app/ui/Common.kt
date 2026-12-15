@@ -2,7 +2,17 @@
 
 package com.alarmmeing.app.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import com.alarmmeing.app.ui.wonder.wonderClick
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -76,11 +86,13 @@ import java.time.ZoneOffset
 fun WScaffold(
     topBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         topBar = topBar,
         floatingActionButton = floatingActionButton,
+        snackbarHost = snackbarHost,
         containerColor = Color.Transparent,
         contentColor = W.text,
         content = content,
@@ -168,39 +180,47 @@ fun WeekSelector(value: WeekMode, s: AppSettings, onPick: (WeekMode) -> Unit) {
     }
 }
 
-/** Days drawn as little playing cards: face-up (cream) when picked, glass when not. */
+/** Days as little playing cards that flip face-up when picked and face-down (card back) when not. */
 @Composable
 fun DayPicker(days: Set<DayOfWeek>, s: AppSettings, onChange: (Set<DayOfWeek>) -> Unit) {
     val suits = listOf("♥\uFE0E", "♠\uFE0E", "♦\uFE0E", "♣\uFE0E")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Fmt.weekOrder(s).forEachIndexed { i, d ->
             val on = d in days
+            val rot by animateFloatAsState(if (on) 0f else 180f, spring(dampingRatio = 0.55f, stiffness = 260f), label = "flip")
             val suit = suits[i % 4]
-            val red = suit == "♥\uFE0E" || suit == "♦\uFE0E"
+            val red = i % 2 == 0
+            val ink = if (red) Color(0xFFC2185B) else W.ink
             val shape = RoundedCornerShape(8.dp)
             Box(
                 Modifier
                     .width(40.dp).height(56.dp)
-                    .then(
-                        if (on) Modifier.background(Brush.verticalGradient(listOf(W.cream, Color(0xFFF1E2C8))), shape)
-                            .border(1.5.dp, W.gold, shape)
-                        else Modifier.glass(corner = 8.dp)
-                    )
-                    .clickable { onChange(if (on) days - d else days + d) },
+                    .wonderClick(squish = 0.88f) { onChange(if (on) days - d else days + d) }
+                    .graphicsLayer { rotationY = rot; cameraDistance = 10f * density },
             ) {
-                Text(
-                    suit, fontSize = 10.sp, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp),
-                    color = if (on) (if (red) Color(0xFFC2185B) else W.ink) else W.textDim.a(0.5f),
-                )
-                Text(
-                    Fmt.dayLetter(d), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 18.sp,
-                    modifier = Modifier.align(Alignment.Center),
-                    color = if (on) (if (red) Color(0xFFC2185B) else W.ink) else W.text.a(0.6f),
-                )
-                Text(
-                    suit, fontSize = 10.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp),
-                    color = if (on) (if (red) Color(0xFFC2185B) else W.ink) else W.textDim.a(0.5f),
-                )
+                if (rot <= 90f) {
+                    // Face.
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(W.cream, Color(0xFFF1E2C8))), shape).border(1.5.dp, W.gold, shape)) {
+                        Text(suit, fontSize = 10.sp, color = ink, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp))
+                        Text(Fmt.dayLetter(d), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = ink, modifier = Modifier.align(Alignment.Center))
+                        Text(suit, fontSize = 10.sp, color = ink, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp))
+                    }
+                } else {
+                    // Back: lattice pattern, still showing the letter so you know which day it is.
+                    Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.clip(shape).background(Brush.verticalGradient(listOf(W.dusk, W.plum)))) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val step = 7.dp.toPx()
+                            var x = -size.height
+                            while (x < size.width) {
+                                drawLine(W.gold.a(0.22f), Offset(x, 0f), Offset(x + size.height, size.height), 1f)
+                                drawLine(W.gold.a(0.22f), Offset(x + size.height, 0f), Offset(x, size.height), 1f)
+                                x += step
+                            }
+                            drawRoundRect(W.gold.a(0.6f), style = Stroke(1.2.dp.toPx()), cornerRadius = CornerRadius(8.dp.toPx()))
+                        }
+                        Text(Fmt.dayLetter(d), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = W.text.a(0.55f), modifier = Modifier.align(Alignment.Center))
+                    }
+                }
             }
         }
     }

@@ -3,6 +3,31 @@
 package com.alarmmeing.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import com.alarmmeing.app.ui.wonder.drawCrown
+import com.alarmmeing.app.ui.wonder.drawDrinkMe
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -100,8 +125,23 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
         runCatching { Planner.nextGroup(ctx, data, System.currentTimeMillis()) }.getOrDefault(emptyList())
     }
 
+    val snack = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val deleteWithUndo: (Alarm) -> Unit = { a ->
+        Store.update(ctx) { d -> d.copy(alarms = d.alarms.filter { it.id != a.id }) }
+        scope.launch {
+            val r = snack.showSnackbar("Off with its head! “${a.label.ifBlank { "Alarm" }}” deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) Store.update(ctx) { d -> d.copy(alarms = d.alarms + a) }
+        }
+    }
+
     WScaffold(
         floatingActionButton = { WonderFab(onClick = { nav("edit/new") }) },
+        snackbarHost = {
+            SnackbarHost(snack) { sd ->
+                Snackbar(sd, containerColor = Color(0xFF2A1252), contentColor = W.cream, actionColor = W.gold, shape = RoundedCornerShape(18.dp))
+            }
+        },
     ) { pad ->
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = pad.calculateBottomPadding() + 110.dp),
@@ -111,7 +151,7 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
             if (!permsOk) item { PermissionBanner { nav("settings") } }
             if (!s.onboarded && data.alarms.isEmpty()) item { WelcomeCard(nav, onImport) }
             item { NextAlarmHero(next, s, now) }
-            if (s.rotationEnabled) item { LookingGlassCard(s) }
+            if (s.rotationEnabled) item { LookingGlassCard(s, data) }
 
             if (s.rotationEnabled && data.alarms.isNotEmpty()) item {
                 Row(
@@ -127,7 +167,9 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
 
             alarmSections(data.alarms, s, filter).forEachIndexed { i, sec ->
                 item(key = "h_$i") { OrnateHeader(sec.title, sec.suit, trailing = "${sec.alarms.size}") }
-                items(sec.alarms, key = { it.id }) { a -> AlarmRow(a, s, onOpen = { nav("edit/${a.id}") }) }
+                items(sec.alarms, key = { it.id }) { a ->
+                    Box(Modifier.animateItem()) { SwipeAlarm(a, s, onOpen = { nav("edit/${a.id}") }, onDelete = deleteWithUndo) }
+                }
             }
             if (data.alarms.isEmpty() && s.onboarded) item { EmptyState() }
             item { Tagline(Quotes.today(), Modifier.fillMaxWidth().padding(top = 18.dp, start = 8.dp, end = 8.dp)) }
@@ -157,7 +199,7 @@ private fun HomeHeader(nav: (String) -> Unit, onImport: () -> Unit, onExport: ()
                 DropdownMenuItem(text = { Text("♦\uFE0E  Next two weeks") }, onClick = { menu = false; nav("upcoming") })
                 DropdownMenuItem(text = { Text("♥\uFE0E  Calendar alarms") }, onClick = { menu = false; nav("calendar") })
                 DropdownMenuItem(text = { Text("♠\uFE0E  Settings") }, onClick = { menu = false; nav("settings") })
-                DropdownMenuItem(text = { Text("♣\uFE0E  Import schedule…") }, onClick = { menu = false; onImport() })
+                DropdownMenuItem(text = { Text("♣\uFE0E  Import (AlarmMEing or Tasker)…") }, onClick = { menu = false; onImport() })
                 DropdownMenuItem(text = { Text("♣\uFE0E  Back up schedule…") }, onClick = { menu = false; onExport() })
             }
         }
@@ -191,9 +233,11 @@ private fun alarmSections(alarms: List<Alarm>, s: AppSettings, filter: WeekMode?
 private fun AlarmRow(a: Alarm, s: AppSettings, onOpen: () -> Unit) {
     val ctx = LocalContext.current
     val on = a.enabled
+    // Hands whirl when the alarm is switched on or off.
+    val spin by animateFloatAsState(if (on) 0f else -720f, tween(1200, easing = FastOutSlowInEasing), label = "spin")
     GlassCard(onClick = onOpen, modifier = Modifier.fillMaxWidth(), padding = 14.dp, corner = 24.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PocketWatch(Modifier.size(58.dp), hour = a.hour, minute = a.minute, ornate = false, numerals = false, dim = !on)
+            PocketWatch(Modifier.size(58.dp), hour = a.hour, minute = a.minute, ornate = false, numerals = false, dim = !on, spin = spin)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f).alpha(if (on) 1f else 0.45f)) {
                 val t = Fmt.time(a.hour, a.minute, s.use24h)
@@ -281,30 +325,96 @@ private fun countdown(ms: Long): String {
 }
 
 /**
- * Through the looking-glass: this week's name, a mirror line, and next week reflected.
+ * Through the looking-glass: tap the card and it flips over. The reflected (backwards)
+ * name on the front becomes readable on the back, with a peek at next week.
  */
 @Composable
-private fun LookingGlassCard(s: AppSettings) {
+private fun LookingGlassCard(s: AppSettings, data: AppData) {
     val ctx = LocalContext.current
     val today = LocalDate.now()
     val idx = Rotation.weekIndex(today, s)
     val swapped = idx in s.swappedWeeks
-    val start = Rotation.weekStartOf(today, s.weekStart)
-    val fmt = DateTimeFormatter.ofPattern("MMM d")
-    val time = LocalWonderTime.current
+    val scope = rememberCoroutineScope()
+    val rot = remember { Animatable(0f) }
+    var showBack by remember { mutableStateOf(false) }
+    val flip: () -> Unit = {
+        showBack = !showBack
+        scope.launch { rot.animateTo(if (showBack) 180f else 0f, spring(dampingRatio = 0.62f, stiffness = 90f)) }
+    }
+    val face = ((rot.value % 360f) + 360f) % 360f
+    val back = face > 90f && face < 270f
 
-    GlassCard(modifier = Modifier.fillMaxWidth(), corner = 30.dp, tint = W.lavender) {
-        Text("THIS WEEK", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold)
+    Box(Modifier.fillMaxWidth().graphicsLayer { rotationY = rot.value; cameraDistance = 16f * density }) {
+        if (!back) {
+            GlassFace(s, today, isBack = false, onClick = flip) {
+                GlassPill(
+                    if (swapped) "Undo swap" else "⇄  Swap this week",
+                    onClick = {
+                        Store.update(ctx) { d ->
+                            val cur = d.settings.swappedWeeks.filter { it >= idx - 1 }.toSet()
+                            d.copy(settings = d.settings.copy(swappedWeeks = if (swapped) cur - idx else cur + idx))
+                        }
+                        // A full spin of the glass as the weeks trade places.
+                        scope.launch {
+                            rot.animateTo(rot.value + 360f, tween(900, easing = FastOutSlowInEasing))
+                            rot.snapTo(rot.value % 360f)
+                        }
+                    },
+                    height = 40.dp, fontSize = 14,
+                )
+                if (swapped || today in s.skipDates) {
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        listOfNotNull(if (swapped) "swapped" else null, if (today in s.skipDates) "skip day" else null).joinToString(" · "),
+                        fontFamily = Outfit, fontSize = 12.sp, color = W.rose,
+                    )
+                }
+            }
+        } else {
+            Box(Modifier.graphicsLayer { rotationY = 180f }) {
+                GlassFace(s, today, isBack = true, onClick = flip) {
+                    val nextStart = Rotation.weekStartOf(today, s.weekStart).plusWeeks(1)
+                    val occ = (0..6).flatMap { Planner.alarmsOn(nextStart.plusDays(it.toLong()), data) }
+                    val first = occ.minByOrNull { it.atMillis }
+                    Text(
+                        if (occ.isEmpty()) "No alarms next week" else "${occ.size} alarms next week" +
+                            (first?.let { " · first ${Fmt.dayLabel(it.atMillis).substringBefore(",")} ${Fmt.time(it.atMillis, s.use24h)}" } ?: ""),
+                        fontFamily = Outfit, fontSize = 13.sp, color = W.mint,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One side of the looking-glass card. */
+@Composable
+private fun GlassFace(s: AppSettings, today: LocalDate, isBack: Boolean, onClick: () -> Unit, footer: @Composable () -> Unit) {
+    val time = LocalWonderTime.current
+    val fmt = DateTimeFormatter.ofPattern("MMM d")
+    val shown = if (isBack) today.plusWeeks(1) else today
+    val other = if (isBack) today else today.plusWeeks(1)
+    val start = Rotation.weekStartOf(shown, s.weekStart)
+    GlassCard(
+        modifier = Modifier.fillMaxWidth().height(196.dp), corner = 30.dp,
+        tint = if (isBack) W.teal else W.lavender, glow = if (isBack) W.teal else null, onClick = onClick,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (isBack) "NEXT WEEK" else "THIS WEEK", fontFamily = Cinzel, fontWeight = FontWeight.Bold,
+                fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold, modifier = Modifier.weight(1f),
+            )
+            Text(if (isBack) "tap to flip back ↺" else "tap to look through ↻", fontFamily = Outfit, fontSize = 11.sp, color = W.textDim.a(0.7f))
+        }
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth().height(78.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(74.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    Rotation.weekName(today, s), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+                    Rotation.weekName(shown, s), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
                     color = W.cream, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text("${start.format(fmt)} – ${start.plusDays(6).format(fmt)}", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim)
             }
-            // The mirror.
             Canvas(Modifier.width(26.dp).fillMaxHeight()) {
                 val t = time.value
                 val x = size.width / 2
@@ -316,31 +426,70 @@ private fun LookingGlassCard(s: AppSettings) {
                 drawPath(diamondPath(Offset(x, y), 5.dp.toPx(), 8.dp.toPx()), W.gold)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                // The reflection: backwards, as seen through the glass.
                 Text(
-                    Rotation.weekName(today.plusWeeks(1), s), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 22.sp,
-                    color = W.lavender.a(0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    Rotation.weekName(other, s), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 22.sp,
+                    color = W.lavender.a(0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.graphicsLayer(scaleX = -1f),
                 )
-                Text("next week", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim.a(0.7f))
+                Text(if (isBack) "this week" else "next week", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim.a(0.7f))
             }
         }
-        if (swapped || today in s.skipDates) {
-            Spacer(Modifier.height(4.dp))
-            Text(
-                listOfNotNull(if (swapped) "⇄ Swapped for this week only" else null, if (today in s.skipDates) "Today is a skip day" else null).joinToString("  ·  "),
-                fontFamily = Outfit, fontSize = 12.sp, color = W.rose,
-            )
-        }
         Spacer(Modifier.height(10.dp))
-        GlassPill(
-            if (swapped) "Undo swap" else "⇄  Swap this week",
-            onClick = {
-                Store.update(ctx) { d ->
-                    val cur = d.settings.swappedWeeks.filter { it >= idx - 1 }.toSet()
-                    d.copy(settings = d.settings.copy(swappedWeeks = if (swapped) cur - idx else cur + idx))
+        Row(verticalAlignment = Alignment.CenterVertically) { footer() }
+    }
+}
+
+/** Swipe left: delete (with undo). Swipe right: switch on/off. */
+@Composable
+private fun SwipeAlarm(a: Alarm, s: AppSettings, onOpen: () -> Unit, onDelete: (Alarm) -> Unit) {
+    val ctx = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it * 0.33f })
+    LaunchedEffect(state.currentValue) {
+        when (state.currentValue) {
+            SwipeToDismissBoxValue.EndToStart -> {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onDelete(a)
+            }
+            SwipeToDismissBoxValue.StartToEnd -> {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                Store.update(ctx) { d -> d.copy(alarms = d.alarms.map { if (it.id == a.id) it.copy(enabled = !it.enabled) else it }) }
+                state.reset()
+            }
+            SwipeToDismissBoxValue.Settled -> {}
+        }
+    }
+    SwipeToDismissBox(
+        state = state,
+        backgroundContent = {
+            val dir = state.dismissDirection
+            val grow = 0.7f + 0.6f * state.progress.coerceIn(0f, 1f)
+            val shape = RoundedCornerShape(24.dp)
+            when (dir) {
+                SwipeToDismissBoxValue.EndToStart -> Row(
+                    Modifier.fillMaxSize().clip(shape).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF8E0038), W.rose))).padding(end = 22.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End,
+                ) {
+                    Text("Off with its head!", fontFamily = Fraunces, fontStyle = FontStyle.Italic, fontSize = 17.sp, color = W.cream)
+                    Spacer(Modifier.width(12.dp))
+                    Canvas(Modifier.size(44.dp).graphicsLayer { scaleX = grow; scaleY = grow }) { drawCrown(center, size.width) }
                 }
-            },
-        )
+                SwipeToDismissBoxValue.StartToEnd -> Row(
+                    Modifier.fillMaxSize().clip(shape).background(Brush.horizontalGradient(listOf(W.teal.a(0.85f), Color(0xFF0F4A44), Color.Transparent))).padding(start = 22.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(44.dp).graphicsLayer { scaleX = grow; scaleY = grow }) {
+                        PocketWatch(Modifier.fillMaxSize(), live = true, ornate = false, numerals = false)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(if (a.enabled) "Put it to sleep" else "Wake it up", fontFamily = Fraunces, fontStyle = FontStyle.Italic, fontSize = 17.sp, color = W.cream)
+                }
+                SwipeToDismissBoxValue.Settled -> {}
+            }
+        },
+    ) {
+        AlarmRow(a, s, onOpen)
     }
 }
 
@@ -364,7 +513,12 @@ private fun PermissionBanner(onFix: () -> Unit) {
 private fun WelcomeCard(nav: (String) -> Unit, onImport: () -> Unit) {
     val ctx = LocalContext.current
     GlassCard(modifier = Modifier.fillMaxWidth(), glow = W.magenta, corner = 30.dp) {
-        Text("Down the rabbit hole", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = W.gold)
+        val m = rememberTextMeasurer(cacheSize = 4)
+        val time = LocalWonderTime.current
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Down the rabbit hole", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = W.gold, modifier = Modifier.weight(1f))
+            Canvas(Modifier.size(54.dp)) { drawDrinkMe(center, size.height * 0.95f, m = m, rotation = 10f * sin(time.value * 1.2f)) }
+        }
         Spacer(Modifier.height(8.dp))
         Text(
             "Alarms that understand every-other-week schedules: custody weeks, rotating shifts, A/B school weeks. " +
@@ -379,6 +533,11 @@ private fun WelcomeCard(nav: (String) -> Unit, onImport: () -> Unit) {
             })
             GlassPill("Import", onImport, height = 52.dp)
         }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Coming from Tasker? In Tasker, long-press your project → Export → As XML, then tap Import and pick that file.",
+            fontFamily = Outfit, fontSize = 13.sp, color = W.textDim, lineHeight = 18.sp,
+        )
         Spacer(Modifier.height(6.dp))
         GlassPill(
             "Just regular alarms for now",

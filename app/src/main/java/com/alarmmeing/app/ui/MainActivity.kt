@@ -36,6 +36,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import com.alarmmeing.app.ui.wonder.GlassCard
+import com.alarmmeing.app.ui.wonder.Cinzel
+import com.alarmmeing.app.ui.wonder.LocalSparkles
+import com.alarmmeing.app.ui.wonder.SparkleLayer
+import com.alarmmeing.app.ui.wonder.SparkleState
+import com.alarmmeing.app.data.TaskerImport
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.alarmmeing.app.ui.wonder.GlassPill
 import com.alarmmeing.app.ui.wonder.GoldButton
 import com.alarmmeing.app.ui.wonder.ProvideWonderTime
@@ -95,9 +108,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun importFrom(uri: Uri) {
+        val raw = runCatching {
+            contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: error("empty file")
+        }.getOrElse { toast("Couldn't open that file: ${it.message}"); return }
+        if (TaskerImport.looksLikeTasker(raw)) {
+            runCatching { TaskerImport.parse(raw) }
+                .onSuccess { r ->
+                    if (r.alarms.isEmpty()) toast("No “Set Alarm” actions found in that Tasker file")
+                    else ImportBus.pending.value = r
+                }
+                .onFailure { toast("Couldn't read that Tasker file: ${it.message}") }
+            return
+        }
         runCatching {
-            val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
-                ?: error("empty file")
+            val text = raw
             val json = JSONObject(text)
             require(json.has("alarms") || json.has("settings")) { "not an AlarmMEing file" }
             val imported = AppData.fromJson(json)
@@ -131,6 +155,9 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
     BackHandler(enabled = route != "home") { back() }
 
     val ringing by AlarmService.state.collectAsState()
+    val sparkles = remember { SparkleState() }
+    val pendingTasker by ImportBus.pending.collectAsState()
+    CompositionLocalProvider(LocalSparkles provides sparkles) {
     Box(Modifier.fillMaxSize()) {
         WonderBackground()
         // "Drink me" / "Eat me": screens shrink away and grow in.
@@ -154,7 +181,63 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
             }
         }
         ringing?.let { r -> RingingBar(r, Modifier.align(Alignment.BottomCenter)) }
+        SparkleLayer(sparkles)
     }
+    }
+    pendingTasker?.let { r -> TaskerImportDialog(r, onDone = { ImportBus.pending.value = null }) }
+}
+
+/** Hands a parsed Tasker file from the activity to the UI. */
+object ImportBus {
+    val pending = MutableStateFlow<TaskerImport.Result?>(null)
+}
+
+@Composable
+private fun TaskerImportDialog(r: TaskerImport.Result, onDone: () -> Unit) {
+    val ctx = LocalContext.current
+    val a = r.weekAName ?: "Week A"
+    val b = r.weekBName ?: "Week B"
+    fun apply(replace: Boolean) {
+        Store.update(ctx) { d ->
+            val st = if (r.usesRotation) d.settings.copy(
+                rotationEnabled = true, weekAName = a, weekBName = b,
+                anchorDate = r.anchor, swappedWeeks = emptySet(), onboarded = true,
+            ) else d.settings.copy(onboarded = true)
+            d.copy(alarms = if (replace) r.alarms else d.alarms + r.alarms, settings = st)
+        }
+        Toast.makeText(ctx, "Imported ${r.alarms.size} alarms from Tasker", Toast.LENGTH_LONG).show()
+        onDone()
+    }
+    val thisWeek = if (r.usesRotation) {
+        val idx = java.time.temporal.ChronoUnit.WEEKS.between(r.anchor, java.time.LocalDate.now().minusDays((java.time.LocalDate.now().dayOfWeek.value - 1).toLong()))
+        if (idx % 2 == 0L) a else b
+    } else null
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text("Through from Tasker", fontFamily = Cinzel, fontWeight = FontWeight.Bold, color = W.gold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Found ${r.alarms.size} alarms (from ${r.setAlarmActions} Set Alarm actions):")
+                if (r.usesRotation) {
+                    Text("♥\uFE0E  ${r.countA} for “$a”", color = W.cream)
+                    Text("♠\uFE0E  ${r.countB} for “$b”", color = W.cream)
+                }
+                if (r.countEvery > 0) Text("♦\uFE0E  ${r.countEvery} every week", color = W.cream)
+                if (thisWeek != null) Text(
+                    "Using your Tasker even/odd weeks, this week is “$thisWeek”. If that's wrong, tap “Swap this week” or fix it in Settings.",
+                    color = W.textDim, fontSize = 13.sp,
+                )
+                Text("Your Tasker profile can be switched off once you've checked these ring.", color = W.textDim, fontSize = 13.sp)
+            }
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = { apply(replace = true) }) { Text("Replace my alarms") }
+                TextButton(onClick = { apply(replace = false) }) { Text("Add to my alarms") }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
+    )
 }
 
 /** Always-available way to stop a ringing alarm from inside the app. */
@@ -167,7 +250,7 @@ private fun RingingBar(r: AlarmService.Ringing, modifier: Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("⏰ ${r.label}", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = W.cream, maxLines = 2)
-            GlassPill("Snooze", { AlarmActions.snooze(ctx, r.label, r.soundUri, r.vibrate, r.snoozeMinutes) }, height = 42.dp)
+            GlassPill("Snooze", { AlarmActions.snooze(ctx, r.label, r.soundUri, r.vibrate, r.snoozeMinutes, r.host) }, height = 42.dp)
             Spacer(Modifier.width(8.dp))
             GoldButton("Stop", { AlarmActions.dismiss(ctx) }, height = 42.dp, fontSize = 15)
         }

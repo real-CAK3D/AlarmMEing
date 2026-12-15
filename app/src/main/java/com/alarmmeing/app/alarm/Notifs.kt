@@ -79,7 +79,8 @@ object Notifs {
                 .putExtra(AlarmService.EXTRA_LABEL, r.label)
                 .putExtra(AlarmService.EXTRA_SOUND, r.soundUri)
                 .putExtra(AlarmService.EXTRA_VIBRATE, r.vibrate)
-                .putExtra(AlarmService.EXTRA_SNOOZE, r.snoozeMinutes),
+                .putExtra(AlarmService.EXTRA_SNOOZE, r.snoozeMinutes)
+                .putExtra(AlarmService.EXTRA_HOST, r.host),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(ctx, CH_RINGING)

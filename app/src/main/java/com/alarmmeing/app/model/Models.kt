@@ -18,6 +18,7 @@ enum class WeekMode {
 /** Sound values: null = "use app default", SYSTEM_DEFAULT = phone's default alarm,
  *  "builtin:<name>" = a sound bundled in the app, anything else = a content:// uri. */
 const val SYSTEM_DEFAULT_SOUND = "system:default"
+const val DEFAULT_HOST = "rabbit"
 
 private fun newId() = UUID.randomUUID().toString()
 
@@ -61,6 +62,8 @@ data class Alarm(
     val soundUri: String? = null,
     val vibrate: Boolean = true,
     val snoozeMinutes: Int? = null,
+    /** Which Wonderland character hosts the ringing screen (see ui.wonder.Host). */
+    val host: String = DEFAULT_HOST,
 ) {
     val minuteOfDay: Int get() = hour * 60 + minute
 
@@ -76,6 +79,7 @@ data class Alarm(
         .putOpt("sound", soundUri)
         .put("vibrate", vibrate)
         .putOpt("snooze", snoozeMinutes)
+        .put("host", host)
 
     companion object {
         fun fromJson(o: JSONObject): Alarm {
@@ -95,6 +99,7 @@ data class Alarm(
                 soundUri = o.strOrNull("sound"),
                 vibrate = o.optBoolean("vibrate", true),
                 snoozeMinutes = o.intOrNull("snooze"),
+                host = o.optString("host", DEFAULT_HOST).ifBlank { DEFAULT_HOST },
             )
         }
     }
@@ -131,9 +136,11 @@ data class CalendarRule(
     val enabled: Boolean = true,
     val soundUri: String? = null,
     val vibrate: Boolean = true,
+    val host: String = DEFAULT_HOST,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id)
+        .put("host", host)
         .put("name", name)
         .put("calendars", JSONArray(calendarIds.toList()))
         .put("keyword", keyword)
@@ -161,6 +168,7 @@ data class CalendarRule(
                 enabled = o.optBoolean("enabled", true),
                 soundUri = o.strOrNull("sound"),
                 vibrate = o.optBoolean("vibrate", true),
+                host = o.optString("host", DEFAULT_HOST).ifBlank { DEFAULT_HOST },
             )
         }
     }
@@ -181,10 +189,11 @@ data class Snooze(
     val soundUri: String,
     val vibrate: Boolean,
     val snoozeMinutes: Int,
+    val host: String = DEFAULT_HOST,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("at", atMillis).put("label", label)
-        .put("sound", soundUri).put("vibrate", vibrate).put("snooze", snoozeMinutes)
+        .put("sound", soundUri).put("vibrate", vibrate).put("snooze", snoozeMinutes).put("host", host)
 
     companion object {
         fun fromJson(o: JSONObject) = Snooze(
@@ -194,6 +203,7 @@ data class Snooze(
             soundUri = o.optString("sound", SYSTEM_DEFAULT_SOUND),
             vibrate = o.optBoolean("vibrate", true),
             snoozeMinutes = o.optInt("snooze", 9),
+            host = o.optString("host", DEFAULT_HOST).ifBlank { DEFAULT_HOST },
         )
     }
 }

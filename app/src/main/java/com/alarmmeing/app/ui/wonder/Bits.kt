@@ -85,10 +85,10 @@ fun GlassPill(
 ) {
     Box(
         modifier
+            .wonderClick(accent = accent, onClick = onClick)
             .height(height)
             .then(if (selected) Modifier.clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(accent.a(0.9f), W.cream.a(0.85f), accent.a(0.9f)))) else Modifier.glass(corner = 50.dp))
             .clip(RoundedCornerShape(50))
-            .clickable(onClick = onClick)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -105,6 +105,7 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     val time = LocalWonderTime.current
     Box(
         modifier
+            .wonderClick(squish = 0.93f, onClick = onClick)
             .height(height)
             .clip(RoundedCornerShape(50))
             .drawBehind {
@@ -112,7 +113,6 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
                 val x = ((time.value * 0.25f) % 1.6f - 0.3f) * size.width
                 drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.a(0.55f), Color.Transparent), x - 60f, x + 60f))
             }
-            .clickable(onClick = onClick)
             .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -138,9 +138,10 @@ fun WonderFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
         Box(
-            Modifier.size(56.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(W.cream, W.gold, W.goldDeep)))
-                .clickable(onClick = onClick),
+            Modifier.size(56.dp)
+                .wonderClick(squish = 0.85f, onClick = onClick)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(W.cream, W.gold, W.goldDeep))),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(22.dp)) {

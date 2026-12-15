@@ -65,6 +65,7 @@ class ActionReceiver : BroadcastReceiver() {
                 sound = intent.getStringExtra(AlarmService.EXTRA_SOUND) ?: SYSTEM_DEFAULT_SOUND,
                 vibrate = intent.getBooleanExtra(AlarmService.EXTRA_VIBRATE, true),
                 minutes = intent.getIntExtra(AlarmService.EXTRA_SNOOZE, 9),
+                host = intent.getStringExtra(AlarmService.EXTRA_HOST) ?: com.alarmmeing.app.model.DEFAULT_HOST,
             )
         }
     }
@@ -80,12 +81,12 @@ object AlarmActions {
         ctx.stopService(Intent(ctx, AlarmService::class.java))
     }
 
-    fun snooze(ctx: Context, label: String, sound: String, vibrate: Boolean, minutes: Int) {
+    fun snooze(ctx: Context, label: String, sound: String, vibrate: Boolean, minutes: Int, host: String = com.alarmmeing.app.model.DEFAULT_HOST) {
         Store.update(ctx) { d ->
             d.copy(
                 snoozes = d.snoozes + Snooze(
                     atMillis = System.currentTimeMillis() + minutes * 60_000L,
-                    label = label, soundUri = sound, vibrate = vibrate, snoozeMinutes = minutes,
+                    label = label, soundUri = sound, vibrate = vibrate, snoozeMinutes = minutes, host = host,
                 )
             )
         }

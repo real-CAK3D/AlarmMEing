@@ -108,8 +108,8 @@ fun GlassCard(
 ) {
     Column(
         modifier
+            .then(if (onClick != null) Modifier.wonderClick(squish = 0.97f, onClick = onClick) else Modifier)
             .glass(corner, tint, glow = glow)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
     )

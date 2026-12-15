@@ -1,0 +1,29 @@
+<TaskerData sr="" dvi="1" tv="6.3.13">
+	<Task sr="task1">
+		<id>1</id>
+		<nme>Weekly Alarms</nme>
+		<Action sr="act0" ve="7"><code>123</code><Str sr="arg0" ve="3">echo $(( $(date +%V) % 2 ))</Str></Action>
+		<Action sr="act1" ve="7"><code>37</code><label>Kid Week</label>
+			<ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%Parity</lhs><op>0</op><rhs>0</rhs></Condition></ConditionList></Action>
+		<Action sr="act2" ve="7"><code>37</code><label>Monday</label>
+			<ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%DAYW</lhs><op>2</op><rhs>Monday</rhs></Condition></ConditionList></Action>
+		<Action sr="act3" ve="7"><code>566</code><Int sr="arg0"><var>7</var></Int><Int sr="arg1"><var>0</var></Int><Str sr="arg2" ve="3">School</Str></Action>
+		<Action sr="act4" ve="7"><code>566</code><Int sr="arg0" val="6" /><Int sr="arg1" val="30" /><Str sr="arg2" ve="3">Wake Up</Str></Action>
+		<Action sr="act5" ve="7"><code>566</code><on>false</on><Int sr="arg0" val="9" /><Int sr="arg1" val="0" /><Str sr="arg2" ve="3">Disabled</Str></Action>
+		<Action sr="act6" ve="7"><code>38</code></Action>
+		<Action sr="act7" ve="7"><code>37</code>
+			<ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%DAYW</lhs><op>2</op><rhs>Saturday</rhs></Condition></ConditionList></Action>
+		<Action sr="act8" ve="7"><code>566</code><Int sr="arg0" val="8" /><Int sr="arg1" val="0" /><Str sr="arg2" ve="3">Wake Up</Str></Action>
+		<Action sr="act9" ve="7"><code>38</code></Action>
+		<Action sr="act10" ve="7"><code>43</code><label>Solo Week</label></Action>
+		<Action sr="act11" ve="7"><code>37</code>
+			<ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%DAYW</lhs><op>2</op><rhs>Mon/Wed</rhs></Condition></ConditionList></Action>
+		<Action sr="act12" ve="7"><code>566</code><Int sr="arg0" val="5" /><Int sr="arg1" val="0" /><Str sr="arg2" ve="3">Gym</Str></Action>
+		<Action sr="act13" ve="7"><code>38</code></Action>
+		<Action sr="act14" ve="7"><code>37</code>
+			<ConditionList sr="if"><Condition sr="c0" ve="3"><lhs>%DAYW</lhs><op>2</op><rhs>Saturday</rhs></Condition></ConditionList></Action>
+		<Action sr="act15" ve="7"><code>566</code><Int sr="arg0" val="8" /><Int sr="arg1" val="0" /><Str sr="arg2" ve="3">Wake Up</Str></Action>
+		<Action sr="act16" ve="7"><code>38</code></Action>
+		<Action sr="act17" ve="7"><code>38</code></Action>
+	</Task>
+</TaskerData>

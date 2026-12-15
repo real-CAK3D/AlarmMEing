@@ -10,6 +10,15 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.alarmmeing.app.model.AppData
 import com.alarmmeing.app.ui.wonder.LocalWonderTime
+import com.alarmmeing.app.ui.wonder.Host
+import com.alarmmeing.app.ui.wonder.HostPortrait
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import com.alarmmeing.app.ui.wonder.WonderBackground
 import org.json.JSONObject
 import org.junit.Rule
@@ -52,7 +61,30 @@ class Screenshots {
 
     @Test fun ringing() = paparazzi.snapshot {
         Frame(t = 3.2f, vortex = 1f) {
-            RingScreen("Wake Up Zayne / Breakfast", System.currentTimeMillis(), 9, false, {}, {})
+            RingScreen("Wake Up / Breakfast", System.currentTimeMillis(), 9, false, {}, {})
+        }
+    }
+
+    private fun ring(host: Host, t: Float) = paparazzi.snapshot {
+        Frame(t = t, vortex = 1f) { RingScreen("School run", System.currentTimeMillis(), 9, false, {}, {}, hostKey = host.key) }
+    }
+
+    @Test fun ringCheshire() = ring(Host.CHESHIRE, 2f)
+    @Test fun ringHatter() = ring(Host.HATTER, 2f)
+    @Test fun ringQueen() = ring(Host.QUEEN, 2f)
+    @Test fun ringCaterpillar() = ring(Host.CATERPILLAR, 2f)
+    @Test fun ringAlice() = ring(Host.ALICE, 2f)
+
+    /** All six characters large, for checking the drawings. */
+    @Test fun cast() = paparazzi.snapshot {
+        Frame(t = 1.3f) {
+            Column(Modifier.fillMaxSize().padding(top = 24.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+                Host.values().toList().chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        row.forEach { h -> HostPortrait(h, Modifier.size(170.dp)) }
+                    }
+                }
+            }
         }
     }
 }

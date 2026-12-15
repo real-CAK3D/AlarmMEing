@@ -19,6 +19,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import com.alarmmeing.app.ui.wonder.Fraunces
+import com.alarmmeing.app.ui.wonder.Host
+import com.alarmmeing.app.ui.wonder.HostPortrait
+import com.alarmmeing.app.ui.wonder.Tagline
+import com.alarmmeing.app.ui.wonder.glass
+import com.alarmmeing.app.ui.wonder.wonderClick
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
 import com.alarmmeing.app.ui.wonder.GlassPill
 import com.alarmmeing.app.ui.wonder.GoldButton
 import com.alarmmeing.app.ui.wonder.Outfit
@@ -172,6 +186,34 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
                 label = { m -> if (m == null) "App default (${s.defaultSnooze} min)" else "$m min" },
                 onPick = { a = a.copy(snoozeMinutes = it) },
             )
+
+            SectionTitle("Who wakes you", suit = "♣\uFE0E")
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Host.values().forEach { h ->
+                    val sel = Host.of(a.host) == h
+                    val grow by animateFloatAsState(if (sel) 1.06f else 1f, spring(dampingRatio = 0.45f, stiffness = 400f), label = "host")
+                    Column(
+                        Modifier
+                            .width(98.dp)
+                            .graphicsLayer { scaleX = grow; scaleY = grow }
+                            .wonderClick(accent = h.accent) { a = a.copy(host = h.key) }
+                            .glass(corner = 20.dp, tint = if (sel) h.accent else Color.White, glow = if (sel) h.accent else null)
+                            .then(if (sel) Modifier.border(1.5.dp, W.gold, RoundedCornerShape(20.dp)) else Modifier)
+                            .padding(8.dp),
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                    ) {
+                        HostPortrait(h, Modifier.size(72.dp))
+                        Text(
+                            h.title, fontFamily = Outfit, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            color = if (sel) W.gold else W.text, textAlign = TextAlign.Center, maxLines = 2,
+                        )
+                    }
+                }
+            }
+            Tagline(Host.of(a.host).quote)
 
             if (original != null) {
                 SectionTitle("More")

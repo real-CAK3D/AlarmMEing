@@ -166,8 +166,23 @@ fun WonderBackground(modifier: Modifier = Modifier, vortex: Float = 0f) {
             }
         }
 
-        // 9. A grin that appears now and then, then fades, leaving nothing behind.
-        grin(w, h, t, dp1)
+        // 9. The Hatter's hat and a teacup drifting by.
+        if (vortex < 0.5f) {
+            val hy = wrap(0.95f - t * 0.006f)
+            drawTopHat(Offset(w * (0.14f + 0.04f * sin(t * 0.3f)), hy * h), 46f * dp1, alpha = 0.22f, m = measurer, rotation = t * 9f)
+            val cy = wrap(0.45f - t * 0.005f)
+            drawTeacup(Offset(w * (0.82f + 0.03f * sin(t * 0.25f + 1f)), cy * h), 38f * dp1, t, alpha = 0.2f, rotation = -t * 7f)
+        }
+
+        // 10. The White Rabbit dashes across the floor every 40 seconds.
+        val run = (t % 40f) - 18f
+        if (vortex < 0.5f && run in 0f..6f) {
+            val u = run / 6f
+            drawRabbit(Offset(-0.12f * w + u * 1.24f * w, h * 0.88f), 74f * dp1, t, alpha = 0.8f)
+        }
+
+        // 11. The Cheshire Cat: appears grin-first, then vanishes tail-first, ending with the grin.
+        cheshireCameo(w, h, t)
     }
 }
 
@@ -266,34 +281,17 @@ private fun DrawScope.keyhole(c: Offset, r: Float, col: Color) {
     drawCircle(col, r * 1.9f, c + Offset(0f, r * 0.9f), style = Stroke(r * 0.12f))
 }
 
-private fun DrawScope.grin(w: Float, h: Float, t: Float, dp1: Float) {
-    val period = 26f
-    val cycle = floor(t / period)
-    val p = (t % period) / period
-    if (p < 0.55f || p > 0.9f) return
-    val vis = sin((p - 0.55f) / 0.35f * PI.toFloat()).coerceIn(0f, 1f)
-    val r = Random(cycle.toInt() + 7)
-    val cx = w * (0.2f + r.nextFloat() * 0.6f)
-    val cy = h * (0.25f + r.nextFloat() * 0.45f)
-    val gw = min(w, h) * 0.34f
-    fun outer(u: Float) = cy + 2f * (1 - u) * u * gw * 0.55f
-    fun inner(u: Float) = cy + 2f * (1 - u) * u * gw * 0.22f
-    val mouth = Path().apply {
-        moveTo(cx - gw / 2, cy)
-        quadraticTo(cx, cy + gw * 0.55f, cx + gw / 2, cy)
-        quadraticTo(cx, cy + gw * 0.22f, cx - gw / 2, cy)
-        close()
-    }
-    drawPath(mouth, Brush.horizontalGradient(listOf(W.magenta.a(0.10f * vis), W.rose.a(0.26f * vis), W.magenta.a(0.10f * vis)), cx - gw / 2, cx + gw / 2))
-    for (i in 1..9) {
-        val u = i / 10f
-        val x = cx - gw / 2 + gw * u
-        drawLine(W.ink.a(0.45f * vis), Offset(x, inner(u)), Offset(x, outer(u)), dp1 * 1.2f)
-    }
-    // Two eyes.
-    for (s in listOf(-1f, 1f)) {
-        val e = Offset(cx + s * gw * 0.24f, cy - gw * 0.32f)
-        drawOval(W.teal.a(0.30f * vis), e - Offset(gw * 0.07f, gw * 0.045f), Size(gw * 0.14f, gw * 0.09f))
-        drawOval(W.ink.a(0.6f * vis), e - Offset(gw * 0.012f, gw * 0.04f), Size(gw * 0.024f, gw * 0.08f))
-    }
+private fun smooth(x: Float): Float { val v = x.coerceIn(0f, 1f); return v * v * (3f - 2f * v) }
+
+private fun DrawScope.cheshireCameo(w: Float, h: Float, t: Float) {
+    val period = 30f
+    val q = ((t % period) - 12f) / 14f // visible for 14 s of every 30
+    if (q < 0f || q > 1f) return
+    fun part(appear: Float, vanish: Float) = (smooth((q - appear) / 0.1f) * (1f - smooth((q - vanish) / 0.08f))) * 0.6f
+    val r = Random(floor(t / period).toInt() + 3)
+    val c = Offset(w * (0.25f + r.nextFloat() * 0.5f), h * (0.28f + r.nextFloat() * 0.35f))
+    drawCheshire(
+        c, min(w, h) * 0.42f, t,
+        tail = part(0.24f, 0.62f), head = part(0.16f, 0.72f), eyes = part(0.08f, 0.82f), grin = part(0f, 0.92f),
+    )
 }

@@ -32,6 +32,7 @@ class AlarmService : Service() {
         val vibrate: Boolean,
         val snoozeMinutes: Int,
         val atMillis: Long,
+        val host: String = com.alarmmeing.app.model.DEFAULT_HOST,
     )
 
     companion object {
@@ -41,6 +42,7 @@ class AlarmService : Service() {
         const val EXTRA_VIBRATE = "vibrate"
         const val EXTRA_SNOOZE = "snooze"
         const val EXTRA_AT = "at"
+        const val EXTRA_HOST = "host"
 
         private val _state = MutableStateFlow<Ringing?>(null)
         val state: StateFlow<Ringing?> = _state.asStateFlow()
@@ -53,6 +55,7 @@ class AlarmService : Service() {
                 .putExtra(EXTRA_VIBRATE, group.any { it.vibrate })
                 .putExtra(EXTRA_SNOOZE, first.snoozeMinutes)
                 .putExtra(EXTRA_AT, first.atMillis)
+                .putExtra(EXTRA_HOST, first.host)
             ContextCompat.startForegroundService(ctx, i)
         }
     }
@@ -82,6 +85,7 @@ class AlarmService : Service() {
             vibrate = intent?.getBooleanExtra(EXTRA_VIBRATE, true) ?: true,
             snoozeMinutes = intent?.getIntExtra(EXTRA_SNOOZE, s.defaultSnooze) ?: s.defaultSnooze,
             atMillis = intent?.getLongExtra(EXTRA_AT, System.currentTimeMillis()) ?: System.currentTimeMillis(),
+            host = intent?.getStringExtra(EXTRA_HOST) ?: com.alarmmeing.app.model.DEFAULT_HOST,
         )
         stopOutput()
         _state.value = r // set before the notification so the ring screen sees it

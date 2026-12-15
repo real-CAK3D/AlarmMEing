@@ -58,6 +58,8 @@ fun PocketWatch(
     numerals: Boolean = true,
     progress: Float? = null,
     dim: Boolean = false,
+    /** Extra turns (degrees of the minute hand) for a whirl animation. */
+    spin: Float = 0f,
 ) {
     val time = LocalWonderTime.current
     val measurer = rememberTextMeasurer(cacheSize = 16)
@@ -150,8 +152,8 @@ fun PocketWatch(
         drawCircle(W.cream.a(0.5f * alpha), R * 1.045f, c, style = Stroke(R * 0.01f))
 
         // Hands.
-        val hourA = (h % 12f) * 30f
-        val minA = m * 6f
+        val hourA = (h % 12f) * 30f + spin / 12f
+        val minA = m * 6f + spin
         rotate(hourA, c) { hourHand(c, R, alpha) }
         rotate(minA, c) { minuteHand(c, R, alpha) }
         if (sec != null) rotate(sec * 6f, c) { secondHand(c, R, alpha) }

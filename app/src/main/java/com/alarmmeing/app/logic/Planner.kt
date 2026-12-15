@@ -21,6 +21,7 @@ data class Occurrence(
     val snoozeMinutes: Int,
     val kind: Kind,
     val sourceId: String,
+    val host: String = com.alarmmeing.app.model.DEFAULT_HOST,
 )
 
 /** Works out when things ring. Pure logic apart from the optional calendar read. */
@@ -50,10 +51,11 @@ object Planner {
         snoozeMinutes = a.snoozeMinutes ?: s.defaultSnooze,
         kind = Kind.ALARM,
         sourceId = a.id,
+        host = a.host,
     )
 
     private fun snoozeOcc(z: Snooze) = Occurrence(
-        z.atMillis, z.label, z.soundUri, z.vibrate, z.snoozeMinutes, Kind.SNOOZE, z.id
+        z.atMillis, z.label, z.soundUri, z.vibrate, z.snoozeMinutes, Kind.SNOOZE, z.id, z.host
     )
 
     fun alarmsOn(date: LocalDate, data: AppData): List<Occurrence> =
@@ -95,6 +97,7 @@ object Planner {
                 snoozeMinutes = s.defaultSnooze,
                 kind = Kind.CALENDAR,
                 sourceId = "${r.id}:${ev.eventId}:${ev.begin}",
+                host = r.host,
             )
         }
         return out

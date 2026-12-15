@@ -41,6 +41,8 @@ import com.alarmmeing.app.logic.Fmt
 import com.alarmmeing.app.ui.wonder.Cinzel
 import com.alarmmeing.app.ui.wonder.Fraunces
 import com.alarmmeing.app.ui.wonder.GlassPill
+import com.alarmmeing.app.ui.wonder.Host
+import com.alarmmeing.app.ui.wonder.HostScene
 import com.alarmmeing.app.ui.wonder.GoldButton
 import com.alarmmeing.app.ui.wonder.LocalWonderTime
 import com.alarmmeing.app.ui.wonder.Outfit
@@ -88,8 +90,9 @@ class RingActivity : ComponentActivity() {
                                 atMillis = r.atMillis,
                                 snoozeMinutes = r.snoozeMinutes,
                                 h24 = h24,
-                                onSnooze = { AlarmActions.snooze(this@RingActivity, r.label, r.soundUri, r.vibrate, r.snoozeMinutes); finish() },
+                                onSnooze = { AlarmActions.snooze(this@RingActivity, r.label, r.soundUri, r.vibrate, r.snoozeMinutes, r.host); finish() },
                                 onDismiss = { AlarmActions.dismiss(this@RingActivity); finish() },
+                                hostKey = r.host,
                             )
                         }
                     }
@@ -107,8 +110,10 @@ internal fun RingScreen(
     h24: Boolean,
     onSnooze: () -> Unit,
     onDismiss: () -> Unit,
+    hostKey: String = com.alarmmeing.app.model.DEFAULT_HOST,
 ) {
     val time = LocalWonderTime.current
+    val host = Host.of(hostKey)
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -120,9 +125,13 @@ internal fun RingScreen(
                 color = W.gold, modifier = Modifier.goldShimmer(),
             )
             Spacer(Modifier.height(4.dp))
-            Tagline(Quotes.late, align = TextAlign.Center)
+            Tagline(host.quote, align = TextAlign.Center)
         }
 
+        if (host != Host.RABBIT) {
+            HostScene(host, Modifier.size(320.dp))
+        } else Box(Modifier.size(320.dp), contentAlignment = Alignment.TopCenter) {
+        HostScene(Host.RABBIT, Modifier.fillMaxSize())
         // The swinging pocket watch on its chain, with a pulsing halo.
         Box(
             Modifier
@@ -162,6 +171,7 @@ internal fun RingScreen(
                 }
             }
             PocketWatch(Modifier.size(230.dp).padding(bottom = 4.dp), live = true)
+        }
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
