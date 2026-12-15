@@ -2,16 +2,36 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- bells -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M30,40 A10,10 0 0,1 44,27 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M78,40 A10,10 0 0,0 64,27 Z" />
-    <!-- face -->
-    <path android:fillColor="#33FFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="5"
-        android:pathData="M32,57 A22,22 0 1,0 76,57 A22,22 0 1,0 32,57 Z" />
-    <!-- hands -->
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
-        android:pathData="M54,44 L54,57 L63,63" />
-    <!-- legs -->
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round"
-        android:pathData="M39,75 L34,81 M69,75 L74,81" />
+    <!-- bow ring -->
+    <path android:strokeColor="#FFFFC76B" android:strokeWidth="3"
+        android:pathData="M48.5,26 A5.5,5.5 0 1,0 59.5,26 A5.5,5.5 0 1,0 48.5,26 Z" />
+    <!-- crown -->
+    <path android:fillColor="#FFFFC76B" android:pathData="M50,31 L58,31 L58,36 L50,36 Z" />
+    <!-- glass face -->
+    <path android:fillColor="#552A1252"
+        android:pathData="M32,58 A22,22 0 1,0 76,58 A22,22 0 1,0 32,58 Z" />
+    <!-- bezel -->
+    <path android:strokeColor="#FFFFC76B" android:strokeWidth="4.5"
+        android:pathData="M32,58 A22,22 0 1,0 76,58 A22,22 0 1,0 32,58 Z" />
+    <path android:strokeColor="#AAFFF4DE" android:strokeWidth="0.8"
+        android:pathData="M28.8,58 A25.2,25.2 0 1,0 79.2,58 A25.2,25.2 0 1,0 28.8,58 Z" />
+    <!-- diamonds at 12, 3, 6, 9 -->
+    <path android:fillColor="#FFFFF4DE" android:pathData="M54,39 L55.6,41.5 L54,44 L52.4,41.5 Z" />
+    <path android:fillColor="#FFFFF4DE" android:pathData="M73,58 L70.5,59.6 L68,58 L70.5,56.4 Z" />
+    <path android:fillColor="#FFFFF4DE" android:pathData="M54,77 L55.6,74.5 L54,72 L52.4,74.5 Z" />
+    <path android:fillColor="#FFFFF4DE" android:pathData="M35,58 L37.5,59.6 L40,58 L37.5,56.4 Z" />
+    <!-- minute hand -->
+    <path android:strokeColor="#FFFFC76B" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:pathData="M54,58 L63.5,45.5" />
+    <!-- hour hand with spade tip -->
+    <path android:strokeColor="#FFFFF4DE" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M54,58 L45,52.5" />
+    <path android:fillColor="#FFFFF4DE"
+        android:pathData="M41.2,50.2 C40.6,46.9 43.4,46.3 44.6,48.6 C46.5,47 48.4,49.2 45.8,51.6 Z" />
+    <!-- heart jewel -->
+    <path android:fillColor="#FFFF5FA8"
+        android:pathData="M54,60.6 C51.6,58.9 51.9,56.5 53.2,56.4 C53.6,56.4 53.9,56.7 54,57 C54.1,56.7 54.4,56.4 54.8,56.4 C56.1,56.5 56.4,58.9 54,60.6 Z" />
+    <!-- sparkles -->
+    <path android:fillColor="#FFFFF4DE" android:pathData="M78,34 L79,37 L82,38 L79,39 L78,42 L77,39 L74,38 L77,37 Z" />
+    <path android:fillColor="#CC2EE6C9" android:pathData="M30,36 L30.6,37.8 L32.4,38.4 L30.6,39 L30,40.8 L29.4,39 L27.6,38.4 L29.4,37.8 Z" />
 </vector>

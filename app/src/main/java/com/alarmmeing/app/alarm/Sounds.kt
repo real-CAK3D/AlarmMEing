@@ -12,11 +12,11 @@ data class BuiltInSound(val key: String, val name: String, val res: Int)
 
 object Sounds {
     val builtIns = listOf(
-        BuiltInSound("builtin:sunrise", "Sunrise", R.raw.am_sunrise),
-        BuiltInSound("builtin:chimes", "Chimes", R.raw.am_chimes),
-        BuiltInSound("builtin:marimba", "Marimba", R.raw.am_marimba),
-        BuiltInSound("builtin:classic", "Classic beep", R.raw.am_classic),
-        BuiltInSound("builtin:pulse", "Urgent pulse", R.raw.am_pulse),
+        BuiltInSound("builtin:sunrise", "Morning in Wonderland", R.raw.am_sunrise),
+        BuiltInSound("builtin:chimes", "Tea Party Chimes", R.raw.am_chimes),
+        BuiltInSound("builtin:marimba", "Croquet Marimba", R.raw.am_marimba),
+        BuiltInSound("builtin:classic", "Classic Beep", R.raw.am_classic),
+        BuiltInSound("builtin:pulse", "Off With Their Heads!", R.raw.am_pulse),
     )
     private const val FALLBACK = "builtin:classic"
     private val titleCache = HashMap<String, String>()

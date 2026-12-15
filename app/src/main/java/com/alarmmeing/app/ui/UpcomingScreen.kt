@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Card
+import com.alarmmeing.app.ui.wonder.GlassCard
+import com.alarmmeing.app.ui.wonder.W
+import com.alarmmeing.app.ui.wonder.Fraunces
+import com.alarmmeing.app.ui.wonder.Cinzel
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -37,7 +39,7 @@ fun UpcomingScreen(data: AppData, onBack: () -> Unit) {
     val byDate = occ.groupBy { Planner.dateOf(it.atMillis) }
     val today = LocalDate.now()
 
-    Scaffold(topBar = { BackTopBar("Next 2 weeks", onBack) }) { pad ->
+    WScaffold(topBar = { BackTopBar("Next two weeks", onBack) }) { pad ->
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 32.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -46,13 +48,13 @@ fun UpcomingScreen(data: AppData, onBack: () -> Unit) {
                 val d = today.plusDays(i.toLong())
                 val list = byDate[d].orEmpty()
                 item(key = d.toString()) {
-                    Card(Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    GlassCard(Modifier.fillMaxWidth(), padding = 16.dp, glow = if (i == 0) W.gold else null) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val week = if (s.rotationEnabled) " · ${Rotation.weekName(d, s)}" else ""
                             Text(
                                 (if (i == 0) "Today" else Fmt.shortDate(d)) + week,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                fontFamily = Cinzel,
+                                color = W.gold,
                                 fontWeight = FontWeight.Bold,
                             )
                             when {
@@ -60,7 +62,7 @@ fun UpcomingScreen(data: AppData, onBack: () -> Unit) {
                                 list.isEmpty() -> Text(if (i == 0) "Nothing left today" else "No alarms", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 else -> list.forEach { o ->
                                     Row {
-                                        Text(Fmt.time(o.atMillis, s.use24h), modifier = Modifier.width(84.dp), fontWeight = FontWeight.Medium)
+                                        Text(Fmt.time(o.atMillis, s.use24h), modifier = Modifier.width(92.dp), fontFamily = Fraunces, color = W.cream)
                                         Text(
                                             o.label + when (o.kind) {
                                                 Kind.CALENDAR -> "  (calendar)"

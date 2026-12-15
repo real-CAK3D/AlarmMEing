@@ -5,36 +5,62 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
-    <TextView
-        android:id="@+id/w_title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="AlarmMEing"
-        android:textColor="#FFFFC46B"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/w_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="serif"
+            android:letterSpacing="0.12"
+            android:maxLines="1"
+            android:text="AlarmMEing"
+            android:textAllCaps="true"
+            android:textColor="#FFFFC76B"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="♥ ♠ ♦ ♣"
+            android:textColor="#66FF5FA8"
+            android:textSize="11sp" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/w_next"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:maxLines="2"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
+        android:fontFamily="serif"
+        android:maxLines="2"
         android:text="No alarms set"
-        android:textColor="#FFFFFFFF"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+        android:textColor="#FFFFF4DE"
+        android:textSize="18sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="6dp"
+        android:background="#44FFC76B" />
 
     <TextView
         android:id="@+id/w_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:lineSpacingExtra="2dp"
+        android:lineSpacingExtra="3dp"
         android:text=""
-        android:textColor="#CCFFFFFF"
+        android:textColor="#CCCBB8FF"
         android:textSize="13sp" />
 </LinearLayout>

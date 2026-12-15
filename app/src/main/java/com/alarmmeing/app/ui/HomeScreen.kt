@@ -2,174 +2,221 @@
 
 package com.alarmmeing.app.ui
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.alarmmeing.app.alarm.Perms
 import com.alarmmeing.app.data.Store
 import com.alarmmeing.app.logic.Fmt
+import com.alarmmeing.app.logic.Occurrence
 import com.alarmmeing.app.logic.Planner
 import com.alarmmeing.app.logic.Rotation
 import com.alarmmeing.app.model.Alarm
 import com.alarmmeing.app.model.AppData
 import com.alarmmeing.app.model.AppSettings
 import com.alarmmeing.app.model.WeekMode
+import com.alarmmeing.app.ui.wonder.Cinzel
+import com.alarmmeing.app.ui.wonder.Fraunces
+import com.alarmmeing.app.ui.wonder.GlassCard
+import com.alarmmeing.app.ui.wonder.GlassPill
+import com.alarmmeing.app.ui.wonder.GoldButton
+import com.alarmmeing.app.ui.wonder.LocalWonderTime
+import com.alarmmeing.app.ui.wonder.OrnateHeader
+import com.alarmmeing.app.ui.wonder.Outfit
+import com.alarmmeing.app.ui.wonder.PocketWatch
+import com.alarmmeing.app.ui.wonder.Quotes
+import com.alarmmeing.app.ui.wonder.Tagline
+import com.alarmmeing.app.ui.wonder.W
+import com.alarmmeing.app.ui.wonder.WonderFab
+import com.alarmmeing.app.ui.wonder.a
+import com.alarmmeing.app.ui.wonder.diamondPath
+import com.alarmmeing.app.ui.wonder.goldShimmer
+import com.alarmmeing.app.ui.wonder.glass
+import com.alarmmeing.app.ui.wonder.suitFor
+import kotlinx.coroutines.delay
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlin.math.sin
 
 @Composable
 fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExport: () -> Unit) {
     val ctx = LocalContext.current
     val s = data.settings
-    var menu by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf<WeekMode?>(null) }
     var resumeTick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ }
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) { delay(20_000); value = System.currentTimeMillis() }
+    }
 
     val permsOk = remember(resumeTick) { Perms.essentialsOk(ctx) }
-    val next = remember(data, resumeTick) {
+    val next = remember(data, resumeTick, now / 60_000) {
         runCatching { Planner.nextGroup(ctx, data, System.currentTimeMillis()) }.getOrDefault(emptyList())
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("AlarmMEing", fontWeight = FontWeight.Bold) },
-                actions = {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, contentDescription = "Menu") }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text("Upcoming alarms") }, onClick = { menu = false; nav("upcoming") })
-                        DropdownMenuItem(text = { Text("Calendar alarms") }, onClick = { menu = false; nav("calendar") })
-                        DropdownMenuItem(text = { Text("Settings") }, onClick = { menu = false; nav("settings") })
-                        DropdownMenuItem(text = { Text("Import schedule…") }, onClick = { menu = false; onImport() })
-                        DropdownMenuItem(text = { Text("Back up schedule…") }, onClick = { menu = false; onExport() })
-                    }
-                },
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { nav("edit/new") }) { Icon(Icons.Default.Add, contentDescription = "Add alarm") }
-        },
+    WScaffold(
+        floatingActionButton = { WonderFab(onClick = { nav("edit/new") }) },
     ) { pad ->
         LazyColumn(
-            contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp,
-                top = pad.calculateTopPadding() + 4.dp,
-                bottom = pad.calculateBottomPadding() + 96.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = pad.calculateBottomPadding() + 110.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { HomeHeader(nav, onImport, onExport) }
             if (!permsOk) item { PermissionBanner { nav("settings") } }
             if (!s.onboarded && data.alarms.isEmpty()) item { WelcomeCard(nav, onImport) }
-            if (s.rotationEnabled) item { RotationCard(s) }
-            item { NextCard(next, s) }
+            item { NextAlarmHero(next, s, now) }
+            if (s.rotationEnabled) item { LookingGlassCard(s) }
 
             if (s.rotationEnabled && data.alarms.isNotEmpty()) item {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text("All") })
-                    FilterChip(selected = filter == WeekMode.WEEK_A, onClick = { filter = WeekMode.WEEK_A }, label = { Text(s.weekAName) })
-                    FilterChip(selected = filter == WeekMode.WEEK_B, onClick = { filter = WeekMode.WEEK_B }, label = { Text(s.weekBName) })
-                    FilterChip(selected = filter == WeekMode.EVERY, onClick = { filter = WeekMode.EVERY }, label = { Text("Every week") })
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    GlassPill("All", { filter = null }, selected = filter == null, height = 38.dp, fontSize = 14)
+                    GlassPill("♥ ${s.weekAName}", { filter = WeekMode.WEEK_A }, selected = filter == WeekMode.WEEK_A, height = 38.dp, fontSize = 14)
+                    GlassPill("♠ ${s.weekBName}", { filter = WeekMode.WEEK_B }, selected = filter == WeekMode.WEEK_B, height = 38.dp, fontSize = 14)
+                    GlassPill("♦ Every week", { filter = WeekMode.EVERY }, selected = filter == WeekMode.EVERY, height = 38.dp, fontSize = 14)
                 }
             }
 
-            val sections = alarmSections(data.alarms, s, filter)
-            sections.forEachIndexed { i, (title, list) ->
-                item(key = "h_$i") { SectionTitle(title) }
-                items(list, key = { it.id }) { a -> AlarmRow(a, s, onOpen = { nav("edit/${a.id}") }) }
+            alarmSections(data.alarms, s, filter).forEachIndexed { i, sec ->
+                item(key = "h_$i") { OrnateHeader(sec.title, sec.suit, trailing = "${sec.alarms.size}") }
+                items(sec.alarms, key = { it.id }) { a -> AlarmRow(a, s, onOpen = { nav("edit/${a.id}") }) }
             }
-            if (data.alarms.isEmpty() && s.onboarded) item {
-                Text(
-                    "No alarms yet. Tap + to add one.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 24.dp),
-                )
+            if (data.alarms.isEmpty() && s.onboarded) item { EmptyState() }
+            item { Tagline(Quotes.today(), Modifier.fillMaxWidth().padding(top = 18.dp, start = 8.dp, end = 8.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun HomeHeader(nav: (String) -> Unit, onImport: () -> Unit, onExport: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                "AlarmMEing", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 32.sp,
+                color = W.gold, modifier = Modifier.goldShimmer(),
+            )
+            Text(
+                LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d")),
+                fontFamily = Outfit, fontSize = 13.sp, letterSpacing = 1.5.sp, color = W.textDim,
+            )
+        }
+        Box {
+            IconButton(onClick = { menu = true }, modifier = Modifier.size(44.dp).glass(corner = 22.dp)) {
+                Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = W.cream)
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("♦  Next two weeks") }, onClick = { menu = false; nav("upcoming") })
+                DropdownMenuItem(text = { Text("♥  Calendar alarms") }, onClick = { menu = false; nav("calendar") })
+                DropdownMenuItem(text = { Text("♠  Settings") }, onClick = { menu = false; nav("settings") })
+                DropdownMenuItem(text = { Text("♣  Import schedule…") }, onClick = { menu = false; onImport() })
+                DropdownMenuItem(text = { Text("♣  Back up schedule…") }, onClick = { menu = false; onExport() })
             }
         }
     }
 }
 
+private data class Section(val title: String, val suit: String, val alarms: List<Alarm>)
+
 /** Groups alarms by which weeks they ring, then orders them by first day and time. */
-private fun alarmSections(alarms: List<Alarm>, s: AppSettings, filter: WeekMode?): List<Pair<String, List<Alarm>>> {
+private fun alarmSections(alarms: List<Alarm>, s: AppSettings, filter: WeekMode?): List<Section> {
     val order = Fmt.weekOrder(s)
     fun firstDay(a: Alarm) = order.indexOfFirst { it in a.days }.let { if (it < 0) 9 else it }
     val sortKey = compareBy<Alarm>({ firstDay(it) }, { it.minuteOfDay })
     val dated = alarms.filter { it.date != null }.sortedWith(compareBy({ it.date }, { it.minuteOfDay }))
     val repeating = alarms.filter { it.date == null }
-    val out = mutableListOf<Pair<String, List<Alarm>>>()
+    val out = mutableListOf<Section>()
     if (!s.rotationEnabled) {
-        if (repeating.isNotEmpty()) out += "Alarms" to repeating.sortedWith(sortKey)
+        if (repeating.isNotEmpty()) out += Section("Your alarms", "♦", repeating.sortedWith(sortKey))
     } else {
         val modes = listOf(WeekMode.WEEK_A, WeekMode.WEEK_B, WeekMode.EVERY).filter { filter == null || it == filter }
         for (m in modes) {
             val l = repeating.filter { it.weeks == m }.sortedWith(sortKey)
-            if (l.isNotEmpty()) out += Rotation.label(m, s) to l
+            if (l.isNotEmpty()) out += Section(Rotation.label(m, s), suitFor(m), l)
         }
     }
-    if (dated.isNotEmpty() && filter == null) out += "One-time" to dated
+    if (dated.isNotEmpty() && filter == null) out += Section("One-time", suitFor(null), dated)
     return out
 }
 
 @Composable
 private fun AlarmRow(a: Alarm, s: AppSettings, onOpen: () -> Unit) {
     val ctx = LocalContext.current
-    val dim = MaterialTheme.colorScheme.onSurfaceVariant
-    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+    val on = a.enabled
+    GlassCard(onClick = onOpen, modifier = Modifier.fillMaxWidth(), padding = 14.dp, corner = 24.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PocketWatch(Modifier.size(58.dp), hour = a.hour, minute = a.minute, ornate = false, numerals = false, dim = !on)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f).alpha(if (on) 1f else 0.45f)) {
+                val t = Fmt.time(a.hour, a.minute, s.use24h)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(t.substringBefore(" "), fontFamily = Fraunces, fontWeight = FontWeight.Light, fontSize = 34.sp, color = W.text)
+                    if (!s.use24h) Text(
+                        " " + t.substringAfter(" "), fontFamily = Outfit, fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp, color = W.gold, modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
                 Text(
-                    Fmt.time(a.hour, a.minute, s.use24h),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = if (a.enabled) MaterialTheme.colorScheme.onSurface else dim,
+                    a.label.ifBlank { "Alarm" }, fontFamily = Outfit, fontWeight = FontWeight.Medium, fontSize = 15.sp,
+                    color = W.cream, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                Text(a.label.ifBlank { "Alarm" }, style = MaterialTheme.typography.bodyLarge)
-                Text(Fmt.daysSummary(a, s), style = MaterialTheme.typography.bodySmall, color = dim)
+                Spacer(Modifier.height(3.dp))
+                if (a.date != null) {
+                    Text(Fmt.daysSummary(a, s), fontFamily = Outfit, fontSize = 12.sp, color = W.gold)
+                } else {
+                    com.alarmmeing.app.ui.wonder.DayPips(Fmt.weekOrder(s).map { Fmt.dayLetter(it) to (it in a.days) })
+                }
             }
             Switch(
-                checked = a.enabled,
+                checked = on,
                 onCheckedChange = { v ->
                     Store.update(ctx) { d -> d.copy(alarms = d.alarms.map { if (it.id == a.id) it.copy(enabled = v) else it }) }
                 },
@@ -178,63 +225,137 @@ private fun AlarmRow(a: Alarm, s: AppSettings, onOpen: () -> Unit) {
     }
 }
 
+/** Big pocket watch with the next ring time and a countdown ring. */
 @Composable
-private fun RotationCard(s: AppSettings) {
-    val ctx = LocalContext.current
-    val today = LocalDate.now()
-    val idx = Rotation.weekIndex(today, s)
-    val swapped = idx in s.swappedWeeks
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text("This week", style = MaterialTheme.typography.labelLarge)
-            Text(Rotation.weekName(today, s), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            if (swapped) Text("Swapped for this week only", style = MaterialTheme.typography.bodySmall)
-            if (today in s.skipDates) Text("Today is a skip day: no alarms", style = MaterialTheme.typography.bodySmall)
-            Text("Next week: ${Rotation.weekName(today.plusWeeks(1), s)}", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {
-                Store.update(ctx) { d ->
-                    val cur = d.settings.swappedWeeks.filter { it >= idx - 1 }.toSet()
-                    d.copy(settings = d.settings.copy(swappedWeeks = if (swapped) cur - idx else cur + idx))
-                }
-            }) { Text(if (swapped) "Undo swap" else "Swap this week") }
-        }
-    }
-}
-
-@Composable
-private fun NextCard(next: List<com.alarmmeing.app.logic.Occurrence>, s: AppSettings) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text("Next alarm", style = MaterialTheme.typography.labelLarge)
+private fun NextAlarmHero(next: List<Occurrence>, s: AppSettings, now: Long) {
+    GlassCard(modifier = Modifier.fillMaxWidth(), glow = W.gold, corner = 30.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (next.isEmpty()) {
-                Text("Nothing scheduled", style = MaterialTheme.typography.titleMedium)
+                PocketWatch(Modifier.size(132.dp), live = true)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("NEXT ALARM", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold)
+                    Text("Nothing scheduled", fontFamily = Fraunces, fontSize = 24.sp, color = W.text)
+                    Spacer(Modifier.height(6.dp))
+                    Tagline("“It’s always six o’clock now.”")
+                }
             } else {
-                Text(Fmt.dayTime(next.first().atMillis, s.use24h), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(Planner.combinedLabel(next), style = MaterialTheme.typography.bodyMedium)
+                val first = next.first()
+                val z = java.time.Instant.ofEpochMilli(first.atMillis).atZone(java.time.ZoneId.systemDefault())
+                val remaining = (first.atMillis - now).coerceAtLeast(0)
+                val progress = 1f - (remaining / (12f * 3_600_000f)).coerceIn(0f, 1f)
+                PocketWatch(Modifier.size(136.dp), hour = z.hour, minute = z.minute, progress = progress)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("NEXT ALARM", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold)
+                    Text(Fmt.dayLabel(first.atMillis), fontFamily = Outfit, fontSize = 13.sp, color = W.textDim)
+                    Text(Fmt.time(first.atMillis, s.use24h), fontFamily = Fraunces, fontWeight = FontWeight.Light, fontSize = 40.sp, color = W.text, maxLines = 1)
+                    Text(
+                        Planner.combinedLabel(next), fontFamily = Outfit, fontWeight = FontWeight.Medium, fontSize = 15.sp,
+                        color = W.cream, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        Modifier
+                            .background(Brush.horizontalGradient(listOf(W.teal.a(0.25f), W.violet.a(0.25f))), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
+                    ) {
+                        Text("in ${countdown(remaining)}", fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = W.mint)
+                    }
+                }
             }
         }
     }
 }
 
+private fun countdown(ms: Long): String {
+    val mins = (ms / 60_000L).toInt() + 1
+    val d = mins / (60 * 24)
+    val h = (mins % (60 * 24)) / 60
+    val m = mins % 60
+    return when {
+        d > 0 -> "${d} d ${h} h"
+        h > 0 -> "${h} h ${m} m"
+        else -> "${m} min"
+    }
+}
+
+/**
+ * Through the looking-glass: this week's name, a mirror line, and next week reflected.
+ */
+@Composable
+private fun LookingGlassCard(s: AppSettings) {
+    val ctx = LocalContext.current
+    val today = LocalDate.now()
+    val idx = Rotation.weekIndex(today, s)
+    val swapped = idx in s.swappedWeeks
+    val start = Rotation.weekStartOf(today, s.weekStart)
+    val fmt = DateTimeFormatter.ofPattern("MMM d")
+    val time = LocalWonderTime.current
+
+    GlassCard(modifier = Modifier.fillMaxWidth(), corner = 30.dp, tint = W.lavender) {
+        Text("THIS WEEK", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth().height(78.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    Rotation.weekName(today, s), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 26.sp,
+                    color = W.cream, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text("${start.format(fmt)} – ${start.plusDays(6).format(fmt)}", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim)
+            }
+            // The mirror.
+            Canvas(Modifier.width(26.dp).fillMaxHeight()) {
+                val t = time.value
+                val x = size.width / 2
+                drawLine(
+                    Brush.verticalGradient(listOf(Color.Transparent, W.cream.a(0.9f), W.teal.a(0.8f), Color.Transparent)),
+                    Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx(),
+                )
+                val y = size.height * (0.5f + 0.35f * sin(t * 0.9f))
+                drawPath(diamondPath(Offset(x, y), 5.dp.toPx(), 8.dp.toPx()), W.gold)
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text(
+                    Rotation.weekName(today.plusWeeks(1), s), fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 22.sp,
+                    color = W.lavender.a(0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.graphicsLayer(scaleX = -1f),
+                )
+                Text("next week", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim.a(0.7f))
+            }
+        }
+        if (swapped || today in s.skipDates) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                listOfNotNull(if (swapped) "⇄ Swapped for this week only" else null, if (today in s.skipDates) "Today is a skip day" else null).joinToString("  ·  "),
+                fontFamily = Outfit, fontSize = 12.sp, color = W.rose,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        GlassPill(
+            if (swapped) "Undo swap" else "⇄  Swap this week",
+            onClick = {
+                Store.update(ctx) { d ->
+                    val cur = d.settings.swappedWeeks.filter { it >= idx - 1 }.toSet()
+                    d.copy(settings = d.settings.copy(swappedWeeks = if (swapped) cur - idx else cur + idx))
+                }
+            },
+        )
+    }
+}
+
 @Composable
 private fun PermissionBanner(onFix: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+    GlassCard(modifier = Modifier.fillMaxWidth(), tint = W.rose, glow = W.rose) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("♠", fontSize = 26.sp, color = W.rose)
             Spacer(Modifier.width(12.dp))
             Text(
-                "Alarms may not ring until a few phone settings are allowed.",
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                "Off with their heads! Alarms may not ring until a few phone settings are allowed.",
+                modifier = Modifier.weight(1f), fontFamily = Outfit, fontSize = 14.sp, color = W.cream,
             )
-            TextButton(onClick = onFix) { Text("Fix") }
+            Spacer(Modifier.width(8.dp))
+            GlassPill("Fix", onFix, selected = true, height = 38.dp, accent = W.rose)
         }
     }
 }
@@ -242,27 +363,39 @@ private fun PermissionBanner(onFix: () -> Unit) {
 @Composable
 private fun WelcomeCard(nav: (String) -> Unit, onImport: () -> Unit) {
     val ctx = LocalContext.current
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Welcome to AlarmMEing", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(
-                "Alarms that understand every-other-week schedules: custody weeks, rotating shifts, " +
-                    "A/B school weeks. Turn on the two-week rotation, name your weeks, then set each alarm " +
-                    "to ring on one week, the other, or both."
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
-                    Store.update(ctx) { d -> d.copy(settings = d.settings.copy(rotationEnabled = true, onboarded = true)) }
-                    nav("settings")
-                }) { Text("Set up weeks") }
-                OutlinedButton(onClick = onImport) { Text("Import") }
-            }
-            TextButton(onClick = {
-                Store.update(ctx) { d -> d.copy(settings = d.settings.copy(onboarded = true)) }
-            }) { Text("Just regular alarms for now") }
+    GlassCard(modifier = Modifier.fillMaxWidth(), glow = W.magenta, corner = 30.dp) {
+        Text("Down the rabbit hole", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = W.gold)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Alarms that understand every-other-week schedules: custody weeks, rotating shifts, A/B school weeks. " +
+                "Turn on the two-week rotation, name your weeks, then set each alarm to ring on one week, the other, or both.",
+            fontFamily = Outfit, fontSize = 15.sp, color = W.text, lineHeight = 21.sp,
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GoldButton("Set up my weeks", onClick = {
+                Store.update(ctx) { d -> d.copy(settings = d.settings.copy(rotationEnabled = true, onboarded = true)) }
+                nav("settings")
+            })
+            GlassPill("Import", onImport, height = 52.dp)
         }
+        Spacer(Modifier.height(6.dp))
+        GlassPill(
+            "Just regular alarms for now",
+            onClick = { Store.update(ctx) { d -> d.copy(settings = d.settings.copy(onboarded = true)) } },
+            height = 40.dp, fontSize = 13,
+        )
+    }
+}
+
+@Composable
+private fun EmptyState() {
+    Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        PocketWatch(Modifier.size(150.dp), live = true)
+        Spacer(Modifier.height(12.dp))
+        Text("No alarms yet", fontFamily = Fraunces, fontSize = 26.sp, color = W.text)
+        Tagline("“Begin at the beginning…”", align = androidx.compose.ui.text.style.TextAlign.Center)
+        Spacer(Modifier.height(4.dp))
+        Text("Tap the golden + to add one.", fontFamily = Outfit, fontSize = 14.sp, color = W.textDim)
     }
 }

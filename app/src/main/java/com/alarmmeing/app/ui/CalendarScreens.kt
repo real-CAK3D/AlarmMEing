@@ -25,14 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import com.alarmmeing.app.ui.wonder.GlassCard
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,7 +72,7 @@ fun CalendarScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
             .getOrDefault(emptyList()).sortedBy { it.atMillis }
     }
 
-    Scaffold(topBar = { BackTopBar("Calendar alarms", onBack) }) { pad ->
+    WScaffold(topBar = { BackTopBar("Calendar alarms", onBack) }) { pad ->
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -96,8 +94,8 @@ fun CalendarScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
                     Text("No calendars found on this phone. Add your Google or Samsung account in phone Settings → Accounts.")
                 }
                 items(data.rules, key = { it.id }) { r ->
-                    Card(onClick = { nav("rule/${r.id}") }, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GlassCard(onClick = { nav("rule/${r.id}") }, modifier = Modifier.fillMaxWidth(), padding = 16.dp) {
+                        Row( verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(r.name.ifBlank { "Calendar rule" }, style = MaterialTheme.typography.titleMedium)
                                 Text(ruleSummary(r, calendars.associate { it.id to it.name }, s), style = MaterialTheme.typography.bodySmall)
@@ -113,7 +111,7 @@ fun CalendarScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
                     item { SectionTitle("Next 7 days from your calendars") }
                     if (preview.isEmpty()) item { Text("Nothing matches yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     items(preview, key = { it.sourceId }) { o ->
-                        ListItem(
+                        WItem(
                             headlineContent = { Text(o.label) },
                             supportingContent = { Text(Fmt.dayTime(o.atMillis, s.use24h)) },
                         )
@@ -150,7 +148,7 @@ fun EditRuleScreen(data: AppData, id: String?, onDone: () -> Unit) {
         onDone()
     }
 
-    Scaffold(topBar = {
+    WScaffold(topBar = {
         BackTopBar(if (original == null) "New calendar rule" else "Calendar rule", onDone) {
             TextButton(onClick = { save() }) { Text("Save") }
         }
@@ -196,7 +194,7 @@ fun EditRuleScreen(data: AppData, id: String?, onDone: () -> Unit) {
             }
 
             SectionTitle("Sound")
-            ListItem(
+            WItem(
                 headlineContent = { Text("Sound") },
                 supportingContent = { Text(Sounds.name(ctx, r.soundUri, s)) },
                 modifier = Modifier.tap { showSound = true },

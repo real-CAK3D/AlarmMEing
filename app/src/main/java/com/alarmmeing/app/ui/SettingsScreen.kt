@@ -27,11 +27,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,13 +71,14 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
     var addSkip by remember { mutableStateOf(false) }
     var pickSound by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { BackTopBar("Settings", onBack) }) { pad ->
+    WScaffold(topBar = { BackTopBar("Settings", onBack) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // ---------- Rotation ----------
-            SectionTitle("Every-other-week rotation")
+            SectionTitle("Every-other-week rotation", suit = "♥")
+            GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SwitchRow(
                 "Two-week rotation", s.rotationEnabled,
                 "Alarms can ring on one week, the other, or both",
@@ -102,7 +101,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
                     }) { Text("Save names") }
                 }
                 val today = LocalDate.now()
-                ListItem(
+                WItem(
                     headlineContent = { Text("This week is ${Rotation.weekName(today, s)}") },
                     supportingContent = {
                         Text("Counted from ${Fmt.date(s.anchorDate)} (a ${s.weekAName} week). Tap to change.")
@@ -127,7 +126,9 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             }
 
             // ---------- Skip days ----------
-            SectionTitle("Skip days (holidays, days off)")
+            } }
+            SectionTitle("Skip days", suit = "♣")
+            GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val skips = s.skipDates.filter { !it.isBefore(LocalDate.now()) }.sorted()
             if (skips.isEmpty()) Text("No skip days. Alarms ring as normal.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             skips.forEach { d ->
@@ -141,8 +142,10 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             OutlinedButton(onClick = { addSkip = true }) { Text("Add a skip day") }
 
             // ---------- Sound ----------
-            SectionTitle("Ringing")
-            ListItem(
+            } }
+            SectionTitle("Ringing", suit = "♦")
+            GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            WItem(
                 headlineContent = { Text("Default sound") },
                 supportingContent = { Text(Sounds.name(ctx, s.defaultSoundUri, s)) },
                 modifier = Modifier.tap { pickSound = true },
@@ -157,7 +160,9 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             }) { Text("Test alarm in 10 seconds") }
 
             // ---------- Phone settings ----------
-            SectionTitle("Phone settings alarms need")
+            } }
+            SectionTitle("Phone settings", suit = "♠")
+            GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val t = tick // re-read after returning from system screens
             PermRow("Notifications", "Needed to show the ringing alarm", t >= 0 && Perms.notifications(ctx)) {
                 if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -185,6 +190,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             TextButton(onClick = { ctx.startActivity(Perms.appDetails(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }) {
                 Text("Open app info")
             }
+            } }
             Spacer(Modifier.height(32.dp))
         }
     }
@@ -200,7 +206,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
 @Composable
 private fun PermRow(title: String, why: String, ok: Boolean, onFix: () -> Unit) {
-    ListItem(
+    WItem(
         leadingContent = {
             Icon(
                 if (ok) Icons.Default.CheckCircle else Icons.Default.Warning,

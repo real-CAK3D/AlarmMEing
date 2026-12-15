@@ -22,16 +22,17 @@ object Fmt {
         return time(t.hour, t.minute, h24)
     }
 
-    fun dayTime(millis: Long, h24: Boolean): String {
+    fun dayLabel(millis: Long): String {
         val d = Planner.dateOf(millis)
         val today = LocalDate.now()
-        val day = when (d) {
+        return when (d) {
             today -> "Today"
             today.plusDays(1) -> "Tomorrow"
             else -> d.format(DateTimeFormatter.ofPattern("EEE, MMM d"))
         }
-        return "$day ${time(millis, h24)}"
     }
+
+    fun dayTime(millis: Long, h24: Boolean): String = "${dayLabel(millis)} ${time(millis, h24)}"
 
     fun date(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy"))
     fun shortDate(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("EEE, MMM d"))

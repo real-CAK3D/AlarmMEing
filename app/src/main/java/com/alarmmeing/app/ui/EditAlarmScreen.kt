@@ -15,11 +15,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import com.alarmmeing.app.ui.wonder.Fraunces
+import com.alarmmeing.app.ui.wonder.GlassPill
+import com.alarmmeing.app.ui.wonder.GoldButton
+import com.alarmmeing.app.ui.wonder.Outfit
+import com.alarmmeing.app.ui.wonder.PocketWatch
+import com.alarmmeing.app.ui.wonder.W
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -69,7 +74,7 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
         }
     }
 
-    Scaffold(
+    WScaffold(
         topBar = {
             BackTopBar(if (original == null) "New alarm" else "Edit alarm", onBack = onDone) {
                 TextButton(enabled = valid, onClick = { save(a); onDone() }) { Text("Save") }
@@ -85,8 +90,16 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = { showTime = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(Fmt.time(a.hour, a.minute, s.use24h), fontSize = 56.sp, fontWeight = FontWeight.Light)
+            Column(
+                Modifier.fillMaxWidth().tap { showTime = true }.padding(top = 4.dp, bottom = 8.dp),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            ) {
+                PocketWatch(Modifier.size(210.dp), hour = a.hour, minute = a.minute)
+                Text(
+                    Fmt.time(a.hour, a.minute, s.use24h), fontFamily = Fraunces, fontSize = 52.sp,
+                    fontWeight = FontWeight.Light, color = W.text,
+                )
+                Text("tap the watch to change the time", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim)
             }
             OutlinedTextField(
                 value = a.label,
@@ -146,7 +159,7 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
             }
 
             SectionTitle("Sound & snooze")
-            ListItem(
+            WItem(
                 headlineContent = { Text("Sound") },
                 supportingContent = { Text(Sounds.name(ctx, a.soundUri, s)) },
                 modifier = Modifier.tap { showSound = true },
@@ -164,22 +177,28 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
                 SectionTitle("More")
                 if (s.rotationEnabled && a.date == null && a.weeks != WeekMode.EVERY) {
                     val other = if (a.weeks == WeekMode.WEEK_A) WeekMode.WEEK_B else WeekMode.WEEK_A
-                    OutlinedButton(
+                    GlassPill(
+                        "Save + copy to ${Rotation.label(other, s)}",
                         onClick = { save(a); save(a.copy(id = UUID.randomUUID().toString(), weeks = other)); onDone() },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Save + copy to ${Rotation.label(other, s)}") }
+                    )
                 }
-                OutlinedButton(
+                GlassPill(
+                    "Save + duplicate",
                     onClick = { save(a); save(a.copy(id = UUID.randomUUID().toString())); onDone() },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Save + duplicate") }
+                )
                 OutlinedButton(
                     onClick = { confirmDelete = true },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Delete alarm") }
             }
-            Spacer(Modifier.height(32.dp))
+            if (valid) {
+                Spacer(Modifier.height(12.dp))
+                GoldButton("Save alarm", onClick = { save(a); onDone() }, modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.height(40.dp))
         }
     }
 

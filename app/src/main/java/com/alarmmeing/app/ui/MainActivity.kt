@@ -25,12 +25,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import com.alarmmeing.app.ui.wonder.GlassCard
+import com.alarmmeing.app.ui.wonder.GlassPill
+import com.alarmmeing.app.ui.wonder.GoldButton
+import com.alarmmeing.app.ui.wonder.ProvideWonderTime
+import com.alarmmeing.app.ui.wonder.W
+import com.alarmmeing.app.ui.wonder.WonderBackground
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -62,10 +72,12 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             AlarmTheme {
+                ProvideWonderTime {
                 App(
                     onImport = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                     onExport = { exportLauncher.launch("alarmmeing-backup.json") },
                 )
+                }
             }
         }
     }
@@ -120,14 +132,26 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
 
     val ringing by AlarmService.state.collectAsState()
     Box(Modifier.fillMaxSize()) {
-        when {
-            route == "home" -> HomeScreen(data, nav = { route = it }, onImport = onImport, onExport = onExport)
-            route.startsWith("edit/") -> EditAlarmScreen(data, route.removePrefix("edit/").takeIf { it != "new" }, onDone = back)
-            route == "settings" -> SettingsScreen(data, onBack = back)
-            route == "calendar" -> CalendarScreen(data, nav = { route = it }, onBack = back)
-            route.startsWith("rule/") -> EditRuleScreen(data, route.removePrefix("rule/").takeIf { it != "new" }, onDone = back)
-            route == "upcoming" -> UpcomingScreen(data, onBack = back)
-            else -> HomeScreen(data, nav = { route = it }, onImport = onImport, onExport = onExport)
+        WonderBackground()
+        // "Drink me" / "Eat me": screens shrink away and grow in.
+        AnimatedContent(
+            targetState = route,
+            transitionSpec = {
+                val deeper = targetState != "home" && !(initialState.startsWith("rule/") && targetState == "calendar")
+                (fadeIn(tween(380)) + scaleIn(tween(460), initialScale = if (deeper) 0.86f else 1.12f)) togetherWith
+                    (fadeOut(tween(260)) + scaleOut(tween(380), targetScale = if (deeper) 1.12f else 0.86f))
+            },
+            label = "route",
+        ) { r ->
+            when {
+                r == "home" -> HomeScreen(data, nav = { route = it }, onImport = onImport, onExport = onExport)
+                r.startsWith("edit/") -> EditAlarmScreen(data, r.removePrefix("edit/").takeIf { it != "new" }, onDone = back)
+                r == "settings" -> SettingsScreen(data, onBack = back)
+                r == "calendar" -> CalendarScreen(data, nav = { route = it }, onBack = back)
+                r.startsWith("rule/") -> EditRuleScreen(data, r.removePrefix("rule/").takeIf { it != "new" }, onDone = back)
+                r == "upcoming" -> UpcomingScreen(data, onBack = back)
+                else -> HomeScreen(data, nav = { route = it }, onImport = onImport, onExport = onExport)
+            }
         }
         ringing?.let { r -> RingingBar(r, Modifier.align(Alignment.BottomCenter)) }
     }
@@ -137,14 +161,15 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
 @Composable
 private fun RingingBar(r: AlarmService.Ringing, modifier: Modifier) {
     val ctx = LocalContext.current
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+    GlassCard(
         modifier = modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp),
+        tint = W.rose, glow = W.rose, padding = 12.dp,
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Ringing: ${r.label}", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            TextButton(onClick = { AlarmActions.snooze(ctx, r.label, r.soundUri, r.vibrate, r.snoozeMinutes) }) { Text("Snooze") }
-            Button(onClick = { AlarmActions.dismiss(ctx) }) { Text("Stop") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("⏰ ${r.label}", modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = W.cream, maxLines = 2)
+            GlassPill("Snooze", { AlarmActions.snooze(ctx, r.label, r.soundUri, r.vibrate, r.snoozeMinutes) }, height = 42.dp)
+            Spacer(Modifier.width(8.dp))
+            GoldButton("Stop", { AlarmActions.dismiss(ctx) }, height = 42.dp, fontSize = 15)
         }
     }
 }

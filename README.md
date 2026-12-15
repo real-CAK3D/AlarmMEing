@@ -49,3 +49,9 @@ Every push to `main` builds an APK (see the Actions tab). To publish a release, 
 Builds are signed with the key in `keystore/` so each new version installs over the previous one. To sign with your own private key instead, add repository secrets `SIGNING_KEYSTORE_B64` (base64 of a .jks), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`. (Switching keys means uninstalling once, so back up your schedule first.)
 
 Requires Android 8.0+.
+
+## Design
+
+AlarmMEing's look is inspired by Lewis Carroll's *Alice's Adventures in Wonderland* (1865) and *Through the Looking-Glass* (1871), both in the public domain: frosted looking-glass panels, drifting pocket watches (some running backwards), tumbling playing cards, a rabbit-hole vortex, a checkerboard floor, and a grin that sometimes appears. All artwork is original and drawn in code.
+
+Fonts: [Cinzel Decorative](https://fonts.google.com/specimen/Cinzel+Decorative), [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Outfit](https://fonts.google.com/specimen/Outfit), all under the SIL Open Font License (see `licenses/`).
