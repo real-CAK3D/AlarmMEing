@@ -18,6 +18,7 @@ import com.alarmmeing.app.widget.NextAlarmWidget
 object Scheduler {
     const val ACTION_FIRE = "com.alarmmeing.app.action.FIRE"
     const val ACTION_REFRESH = "com.alarmmeing.app.action.REFRESH"
+    const val ACTION_HEADS_UP = "com.alarmmeing.app.action.HEADS_UP"
     const val EXTRA_AT = "at"
 
     fun canExact(ctx: Context): Boolean {
@@ -77,6 +78,15 @@ object Scheduler {
             am.cancel(refresh)
         }
 
+        // Evening heads-up (inexact is fine for this).
+        val headsUp = PendingIntent.getBroadcast(
+            ctx, 104, Intent(ctx, AlarmReceiver::class.java).setAction(ACTION_HEADS_UP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val hu = runCatching { HeadsUp.nextCheckTime(data, System.currentTimeMillis()) }.getOrNull()
+        if (hu == null) am.cancel(headsUp) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, hu, headsUp)
+
+        HeadsUp.markAlive(ctx)
         runCatching { NextAlarmWidget.updateAll(ctx) }
     }
 }

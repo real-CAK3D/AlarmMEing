@@ -43,6 +43,9 @@ object Planner {
     /** Whether the alarm is set for this day, ignoring its on/off switch. */
     fun alarmScheduledOn(a: Alarm, date: LocalDate, s: AppSettings): Boolean {
         if (date in s.skipDates) return false
+        if (date in a.skipDates) return false
+        a.pausedUntil?.let { if (date.isBefore(it)) return false }
+        a.endDate?.let { if (date.isAfter(it)) return false }
         a.date?.let { return it == date }
         if (date.dayOfWeek !in a.days) return false
         return Rotation.matches(a.weeks, date, s)
@@ -137,6 +140,30 @@ object Planner {
         if (cands.isEmpty()) return emptyList()
         val first = cands.minOf { it.atMillis }
         return cands.filter { it.atMillis - first < 60_000L }.sortedBy { it.atMillis }
+    }
+
+    /** The next date this alarm would ring after [after], ignoring its one-off skips. */
+    fun nextDateIgnoringSkips(a: Alarm, s: AppSettings, after: Long): LocalDate? {
+        val plain = a.copy(skipDates = emptySet(), enabled = true)
+        val start = dateOf(after)
+        for (i in 0..400) {
+            val d = start.plusDays(i.toLong())
+            if (alarmScheduledOn(plain, d, s) && millisOf(d, a.minuteOfDay) > after) return d
+        }
+        return null
+    }
+
+    /** Everything that should have rung in (from, to]: used to report alarms missed while the phone was off. */
+    fun between(data: AppData, from: Long, to: Long): List<Occurrence> {
+        val out = mutableListOf<Occurrence>()
+        var d = dateOf(from)
+        val last = dateOf(to)
+        while (!d.isAfter(last)) {
+            out += alarmsOn(d, data).filter { it.atMillis > from && it.atMillis <= to }
+            d = d.plusDays(1)
+        }
+        out += data.snoozes.filter { it.atMillis > from && it.atMillis <= to }.map { snoozeOcc(it) }
+        return out.sortedBy { it.atMillis }
     }
 
     fun combinedLabel(group: List<Occurrence>): String =

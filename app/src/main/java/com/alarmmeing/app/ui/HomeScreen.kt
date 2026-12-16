@@ -105,6 +105,7 @@ import com.alarmmeing.app.ui.wonder.a
 import com.alarmmeing.app.ui.wonder.diamondPath
 import com.alarmmeing.app.ui.wonder.goldShimmer
 import com.alarmmeing.app.ui.wonder.glass
+import com.alarmmeing.app.ui.wonder.wonderClick
 import com.alarmmeing.app.ui.wonder.suitFor
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -121,7 +122,7 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
         while (true) { delay(20_000); value = System.currentTimeMillis() }
     }
 
-    val permsOk = remember(resumeTick) { runCatching { Perms.essentialsOk(ctx) }.getOrDefault(true) }
+    val problems = remember(resumeTick, now / 60_000) { runCatching { com.alarmmeing.app.alarm.Health.serious(ctx) }.getOrDefault(emptyList()) }
     val next = remember(data, resumeTick, now / 60_000) {
         runCatching { Planner.nextGroup(ctx, data, System.currentTimeMillis()) }.getOrDefault(emptyList())
     }
@@ -134,7 +135,7 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { HomeHeader(nav, onImport, onExport) }
-            if (!permsOk) item { PermissionBanner { nav("settings") } }
+            if (problems.isNotEmpty()) item { PermissionBanner(problems.joinToString(" · ") { it.title }) { nav("settings") } }
             if (!s.onboarded && data.alarms.isEmpty()) item { WelcomeCard(nav, onImport) }
             item { NextAlarmHero(next, s, now) }
             if (s.rotationEnabled) item { LookingGlassCard(s, data) }
@@ -229,6 +230,7 @@ internal fun AlarmRow(a: Alarm, s: AppSettings, onOpen: () -> Unit) {
                     Text(Fmt.daysSummary(a, s), fontFamily = Outfit, fontSize = 12.sp, color = W.gold)
                 } else {
                     com.alarmmeing.app.ui.wonder.DayPips(Fmt.weekOrder(s).map { Fmt.dayLetter(it) to (it in a.days) })
+                    alarmStatus(a, s)?.let { Text(it, fontFamily = Outfit, fontSize = 12.sp, color = W.rose, modifier = Modifier.padding(top = 2.dp)) }
                 }
             }
             Switch(
@@ -466,13 +468,13 @@ internal fun SwipeAlarm(a: Alarm, s: AppSettings, onOpen: () -> Unit, onDelete: 
 }
 
 @Composable
-private fun PermissionBanner(onFix: () -> Unit) {
+private fun PermissionBanner(what: String, onFix: () -> Unit) {
     GlassCard(modifier = Modifier.fillMaxWidth(), tint = W.rose, glow = W.rose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("♠\uFE0E", fontSize = 26.sp, color = W.rose)
             Spacer(Modifier.width(12.dp))
             Text(
-                "Off with their heads! Alarms may not ring until a few phone settings are allowed.",
+                            "Off with their heads! $what. Your alarms may not be heard.",
                 modifier = Modifier.weight(1f), fontFamily = Outfit, fontSize = 14.sp, color = W.cream,
             )
             Spacer(Modifier.width(8.dp))
@@ -544,6 +546,22 @@ private fun ComingUpCard(data: AppData, s: AppSettings, now: Long, nav: (String)
             .filter { Planner.dateOf(it.atMillis) == today.plusDays(1) }
     }
     val time = LocalWonderTime.current
+    var skipAsk by remember { mutableStateOf<Occurrence?>(null) }
+    skipAsk?.let { o ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { skipAsk = null },
+            title = { Text("Skip this one?", fontFamily = Cinzel, fontWeight = FontWeight.Bold, color = W.gold) },
+            text = { Text("${Fmt.dayTime(o.atMillis, s.use24h)} · ${o.label}\nIt only skips this ring. The alarm stays on after that.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val day = Planner.dateOf(o.atMillis)
+                    Store.update(ctx) { d -> d.copy(alarms = d.alarms.map { if (it.id == o.sourceId) it.copy(skipDates = it.skipDates.filter { x -> !x.isBefore(LocalDate.now()) }.toSet() + day) else it }) }
+                    skipAsk = null
+                }) { Text("Skip it") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { skipAsk = null }) { Text("Keep") } },
+        )
+    }
     GlassCard(modifier = Modifier.fillMaxWidth(), corner = 30.dp, onClick = { nav("upcoming") }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("COMING UP · ${title.uppercase()}", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold, modifier = Modifier.weight(1f))
@@ -556,7 +574,11 @@ private fun ComingUpCard(data: AppData, s: AppSettings, now: Long, nav: (String)
         } else {
             val shown = list.take(6)
             shown.forEachIndexed { i, o ->
-                Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().height(34.dp)
+                        .then(if (o.kind == Kind.ALARM) Modifier.wonderClick(squish = 0.97f) { skipAsk = o } else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     // Timeline rail with a glowing dot for the next one.
                     Canvas(Modifier.width(18.dp).fillMaxHeight()) {
                         val x = size.width / 2
@@ -658,4 +680,16 @@ private fun AllAlarmsCard(data: AppData, s: AppSettings, nav: (String) -> Unit) 
             Text("›", fontFamily = Fraunces, fontSize = 34.sp, color = W.gold)
         }
     }
+}
+
+
+/** "Next ring skipped", "Paused until Dec 28", "Last day Jan 5"… or null. */
+internal fun alarmStatus(a: Alarm, s: AppSettings): String? {
+    val today = LocalDate.now()
+    a.pausedUntil?.let { if (it.isAfter(today)) return "Paused until ${Fmt.shortDate(it)}" }
+    a.endDate?.let { if (it.isBefore(today)) return "Ended ${Fmt.shortDate(it)}" }
+    val next = Planner.nextDateIgnoringSkips(a, s, System.currentTimeMillis())
+    if (next != null && next in a.skipDates) return "Next ring skipped (${Fmt.shortDate(next)})"
+    a.endDate?.let { return "Last day ${Fmt.shortDate(it)}" }
+    return null
 }

@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import com.alarmmeing.app.alarm.Sounds
 import com.alarmmeing.app.data.Store
 import com.alarmmeing.app.logic.Fmt
+import com.alarmmeing.app.logic.Planner
 import com.alarmmeing.app.logic.Rotation
 import com.alarmmeing.app.model.Alarm
 import com.alarmmeing.app.model.AppData
@@ -75,6 +76,8 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
     var showDate by remember { mutableStateOf(false) }
     var showSound by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var showPause by remember { mutableStateOf(false) }
+    var showEnd by remember { mutableStateOf(false) }
 
     val valid = a.date != null || a.days.isNotEmpty()
 
@@ -187,6 +190,45 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
                 onPick = { a = a.copy(snoozeMinutes = it) },
             )
 
+            if (a.date == null) {
+                SectionTitle("Skip & pause", suit = "♠\uFE0E")
+                val today = LocalDate.now()
+                val nextDate = remember(a.days, a.weeks, a.pausedUntil, a.endDate, a.hour, a.minute, s) {
+                    Planner.nextDateIgnoringSkips(a, s, System.currentTimeMillis())
+                }
+                val upcomingSkips = a.skipDates.filter { !it.isBefore(today) }.sorted()
+                if (nextDate != null) {
+                    val skipped = nextDate in a.skipDates
+                    GlassPill(
+                        if (skipped) "↺  Un-skip ${Fmt.shortDate(nextDate)}" else "Skip next ring: ${Fmt.shortDate(nextDate)}",
+                        onClick = { a = a.copy(skipDates = if (skipped) a.skipDates - nextDate else a.skipDates.filter { !it.isBefore(today) }.toSet() + nextDate) },
+                        modifier = Modifier.fillMaxWidth(), selected = skipped, accent = W.rose,
+                    )
+                }
+                if (upcomingSkips.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        upcomingSkips.forEach { d ->
+                            GlassPill("✕  ${Fmt.shortDate(d)}", { a = a.copy(skipDates = a.skipDates - d) }, height = 36.dp, fontSize = 13)
+                        }
+                    }
+                    Text("Skipped days. Tap one to ring again that day.", fontFamily = Outfit, fontSize = 12.sp, color = W.textDim)
+                }
+                WItem(
+                    headlineContent = { Text("Pause until") },
+                    supportingContent = {
+                        Text(a.pausedUntil?.takeIf { it.isAfter(today) }?.let { "Silent until ${Fmt.shortDate(it)}, rings again from then" } ?: "Not paused", color = W.gold)
+                    },
+                    trailingContent = { if (a.pausedUntil != null) TextButton(onClick = { a = a.copy(pausedUntil = null) }) { Text("Clear") } },
+                    modifier = Modifier.tap { showPause = true },
+                )
+                WItem(
+                    headlineContent = { Text("Last day") },
+                    supportingContent = { Text(a.endDate?.let { "Stops after ${Fmt.shortDate(it)}" } ?: "No end date", color = W.gold) },
+                    trailingContent = { if (a.endDate != null) TextButton(onClick = { a = a.copy(endDate = null) }) { Text("Clear") } },
+                    modifier = Modifier.tap { showEnd = true },
+                )
+            }
+
             SectionTitle("Who wakes you", suit = "♣\uFE0E")
             Row(
                 Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
@@ -245,6 +287,8 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
     }
 
     if (showTime) TimePick(a.hour, a.minute, s.use24h, onPick = { h, m -> a = a.copy(hour = h, minute = m) }, onDismiss = { showTime = false })
+    if (showPause) DatePick(a.pausedUntil ?: LocalDate.now().plusWeeks(1), onPick = { a = a.copy(pausedUntil = it) }, onDismiss = { showPause = false })
+    if (showEnd) DatePick(a.endDate ?: LocalDate.now().plusMonths(1), onPick = { a = a.copy(endDate = it) }, onDismiss = { showEnd = false })
     if (showDate) DatePick(a.date ?: LocalDate.now(), onPick = { a = a.copy(date = it) }, onDismiss = { showDate = false })
     if (showSound) SoundPickerDialog(
         current = a.soundUri,

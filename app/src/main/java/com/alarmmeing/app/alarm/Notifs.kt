@@ -15,6 +15,8 @@ object Notifs {
     const val CH_RINGING = "ringing_v1"
     const val ID_RINGING = 42
     const val CH_BACKUP = "backup_v1"
+    const val CH_HEADS_UP = "heads_up_v1"
+    const val CH_MISSED = "missed_v1"
     const val ID_BACKUP = 43
 
     fun ensureChannels(ctx: Context) {
@@ -38,6 +40,16 @@ object Notifs {
             setBypassDnd(true)
         }
         nm.createNotificationChannel(backup)
+        nm.createNotificationChannel(
+            NotificationChannel(CH_HEADS_UP, "Evening heads-up", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "The evening before your week changes, and warnings if tomorrow's alarms might not be heard"
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_MISSED, "Missed alarms", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Alarms that couldn't ring because the phone was off"
+            }
+        )
     }
 
     /** Last-resort alarm: a notification that plays the phone's alarm sound itself. */

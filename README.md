@@ -17,6 +17,9 @@ An Android alarm clock built for **every-other-week schedules** — custody week
 - **Your phone's own alarm sounds** (Samsung, Pixel, whatever your phone has), five built-in sounds, or **your own audio files**. Set a default and override per alarm.
 - **Calendar alarms.** Ring before events in any calendar synced to the phone (Google, Samsung, Outlook…). Filter by calendar or by a word in the title, and optionally only on Week A or Week B.
 - **One-time alarms** for a specific date.
+- **Skip or pause one alarm:** skip its next ring, pause it until a date, or give it a last day, without touching the others.
+- **Evening heads-up** the night before your week changes (with Skip and Swap buttons), and a **missed-alarm notice** if the phone was off when something should have rung.
+- **Alarm health check:** warns you if alarm volume is off, Do Not Disturb would silence alarms, notifications are blocked, or battery use is restricted.
 - **Two-week preview** of exactly what will ring each day.
 - **Home-screen widget** with this week's name, the next alarm and what's left today.
 - **Import / back up** your whole schedule as a JSON file.

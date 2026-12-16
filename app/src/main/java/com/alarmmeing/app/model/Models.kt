@@ -64,6 +64,12 @@ data class Alarm(
     val snoozeMinutes: Int? = null,
     /** Which Wonderland character hosts the ringing screen (see ui.wonder.Host). */
     val host: String = DEFAULT_HOST,
+    /** Single days this alarm is skipped ("skip next ring"). */
+    val skipDates: Set<LocalDate> = emptySet(),
+    /** Paused: rings again from this date on. */
+    val pausedUntil: LocalDate? = null,
+    /** Last day this alarm rings. */
+    val endDate: LocalDate? = null,
 ) {
     val minuteOfDay: Int get() = hour * 60 + minute
 
@@ -80,6 +86,9 @@ data class Alarm(
         .put("vibrate", vibrate)
         .putOpt("snooze", snoozeMinutes)
         .put("host", host)
+        .put("skipDates", JSONArray(skipDates.map { it.toString() }.sorted()))
+        .putOpt("pausedUntil", pausedUntil?.toString())
+        .putOpt("endDate", endDate?.toString())
 
     companion object {
         fun fromJson(o: JSONObject): Alarm {
@@ -100,9 +109,19 @@ data class Alarm(
                 vibrate = o.optBoolean("vibrate", true),
                 snoozeMinutes = o.intOrNull("snooze"),
                 host = o.optString("host", DEFAULT_HOST).ifBlank { DEFAULT_HOST },
+                skipDates = dateSet(o.optJSONArray("skipDates")),
+                pausedUntil = o.strOrNull("pausedUntil")?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+                endDate = o.strOrNull("endDate")?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             )
         }
     }
+}
+
+private fun dateSet(a: JSONArray?): Set<LocalDate> {
+    if (a == null) return emptySet()
+    val out = mutableSetOf<LocalDate>()
+    for (i in 0 until a.length()) runCatching { LocalDate.parse(a.optString(i)) }.getOrNull()?.let { out += it }
+    return out
 }
 
 /** "5:30am", "5:30 PM", "17:30", "5pm" -> minute of day. */
@@ -225,8 +244,13 @@ data class AppSettings(
     val use24h: Boolean = false,
     val customSounds: List<CustomSound> = emptyList(),
     val onboarded: Boolean = false,
+    /** Evening heads-up: "off", "week" (only before the week changes) or "daily". */
+    val headsUp: String = "week",
+    val headsUpMinute: Int = 19 * 60,
 ) {
     fun toJson(): JSONObject = JSONObject()
+        .put("headsUp", headsUp)
+        .put("headsUpMinute", headsUpMinute)
         .put("rotationEnabled", rotationEnabled)
         .put("weekAName", weekAName)
         .put("weekBName", weekBName)
@@ -270,6 +294,8 @@ data class AppSettings(
                 use24h = o.optBoolean("use24h", false),
                 customSounds = sounds,
                 onboarded = o.optBoolean("onboarded", false),
+                headsUp = o.optString("headsUp", "week").takeIf { it in setOf("off", "week", "daily") } ?: "week",
+                headsUpMinute = o.optInt("headsUpMinute", 19 * 60).coerceIn(0, 24 * 60 - 1),
             )
         }
     }

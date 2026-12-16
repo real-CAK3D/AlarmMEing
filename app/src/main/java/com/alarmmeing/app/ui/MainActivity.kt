@@ -65,6 +65,11 @@ import com.alarmmeing.app.model.AppData
 import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_ROUTE = "route"
+        /** Screen to open, set by notifications. */
+        val startRoute = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    }
 
     private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -77,6 +82,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent?.getStringExtra(EXTRA_ROUTE)?.let { startRoute.value = it }
         enableEdgeToEdge()
         Store.load(this)
         Scheduler.reschedule(this)
@@ -93,6 +99,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_ROUTE)?.let { startRoute.value = it }
     }
 
     override fun onResume() {
@@ -160,6 +171,10 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
         }
     }
     BackHandler(enabled = route != "home") { back() }
+    val startAt by MainActivity.startRoute.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(startAt) {
+        startAt?.let { route = it; MainActivity.startRoute.value = null }
+    }
 
     val ringing by AlarmService.state.collectAsState()
     val sparkles = remember { SparkleState() }

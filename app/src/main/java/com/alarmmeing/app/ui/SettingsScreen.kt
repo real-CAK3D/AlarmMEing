@@ -46,6 +46,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.alarmmeing.app.alarm.AlarmActions
 import com.alarmmeing.app.alarm.Perms
+import com.alarmmeing.app.alarm.Health
+import com.alarmmeing.app.ui.wonder.W
 import com.alarmmeing.app.alarm.Sounds
 import com.alarmmeing.app.data.Store
 import com.alarmmeing.app.logic.Fmt
@@ -70,6 +72,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
     var pickAnchor by remember { mutableStateOf(false) }
     var addSkip by remember { mutableStateOf(false) }
     var pickSound by remember { mutableStateOf(false) }
+    var pickHeadsUp by remember { mutableStateOf(false) }
 
     WScaffold(topBar = { BackTopBar("Settings", onBack) }) { pad ->
         Column(
@@ -153,6 +156,21 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             SwitchRow("Gentle start", s.rampVolume, "Volume rises over about 30 seconds") { v -> set { it.copy(rampVolume = v) } }
             ChoiceRow("Default snooze", s.defaultSnooze, listOf(5, 9, 10, 15, 20, 30), { "$it min" }) { v -> set { it.copy(defaultSnooze = v) } }
             ChoiceRow("Stop ringing after", s.autoStopMinutes, listOf(1, 3, 5, 10, 15, 20, 30), { "$it min" }) { v -> set { it.copy(autoStopMinutes = v) } }
+            ChoiceRow(
+                "Evening heads-up", s.headsUp, listOf("week", "daily", "off"),
+                {
+                    when (it) {
+                        "week" -> "The night before your week changes"
+                        "daily" -> "Every evening before an alarm day"
+                        else -> "Off (still warns if alarms can't be heard)"
+                    }
+                },
+            ) { v -> set { it.copy(headsUp = v) } }
+            if (s.headsUp != "off") WItem(
+                headlineContent = { Text("Heads-up time") },
+                supportingContent = { Text(Fmt.time(s.headsUpMinute, s.use24h), color = W.gold) },
+                modifier = Modifier.tap { pickHeadsUp = true },
+            )
             SwitchRow("24-hour clock", s.use24h) { v -> set { it.copy(use24h = v) } }
             OutlinedButton(onClick = {
                 AlarmActions.test(ctx, 10)
@@ -161,9 +179,21 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Phone settings ----------
             } }
-            SectionTitle("Phone settings", suit = "♠\uFE0E")
+            SectionTitle("Alarm health", suit = "♠\uFE0E")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val t = tick // re-read after returning from system screens
+            val (vol, maxVol) = remember(t) { Health.volume(ctx) }
+            PermRow(
+                "Alarm volume" + if (maxVol > 0) " · ${vol * 100 / maxVol}%" else "",
+                if (vol == 0) "It's off: alarms would ring silently" else "Alarms play at this volume",
+                vol > 0, fixLabel = "Turn up",
+            ) { Health.raiseVolume(ctx); tick++ }
+            val dnd = remember(t) { Health.dndBlocksAlarms(ctx) }
+            PermRow(
+                "Do Not Disturb",
+                if (dnd) "Set to block alarms right now" else "Alarms can get through",
+                !dnd, fixLabel = "Open",
+            ) { runCatching { ctx.startActivity(Health.dndSettings()) }.onFailure { ctx.startActivity(Health.soundSettings()) } }
             PermRow("Notifications", "Needed to show the ringing alarm", t >= 0 && Perms.notifications(ctx)) {
                 if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
                 else ctx.startActivity(Perms.notificationSettings(ctx))
@@ -195,6 +225,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
         }
     }
 
+    if (pickHeadsUp) TimePick(s.headsUpMinute / 60, s.headsUpMinute % 60, s.use24h, onPick = { h, m -> set { it.copy(headsUpMinute = h * 60 + m) } }, onDismiss = { pickHeadsUp = false })
     if (pickAnchor) DatePick(s.anchorDate, onPick = { d -> set { it.copy(anchorDate = d, swappedWeeks = emptySet()) } }, onDismiss = { pickAnchor = false })
     if (addSkip) DatePick(LocalDate.now(), onPick = { d -> set { it.copy(skipDates = it.skipDates.filter { x -> !x.isBefore(LocalDate.now()) }.toSet() + d) } }, onDismiss = { addSkip = false })
     if (pickSound) SoundPickerDialog(
@@ -205,7 +236,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PermRow(title: String, why: String, ok: Boolean, onFix: () -> Unit) {
+private fun PermRow(title: String, why: String, ok: Boolean, fixLabel: String = "Allow", onFix: () -> Unit) {
     WItem(
         leadingContent = {
             Icon(
@@ -216,6 +247,6 @@ private fun PermRow(title: String, why: String, ok: Boolean, onFix: () -> Unit) 
         },
         headlineContent = { Text(title) },
         supportingContent = { Text(why) },
-        trailingContent = { if (!ok) TextButton(onClick = onFix) { Text("Allow") } },
+        trailingContent = { if (!ok) TextButton(onClick = onFix) { Text(fixLabel) } },
     )
 }

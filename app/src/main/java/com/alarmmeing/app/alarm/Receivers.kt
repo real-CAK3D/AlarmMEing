@@ -12,6 +12,11 @@ import com.alarmmeing.app.model.Snooze
 /** Fired by AlarmManager at ring time (and hourly for calendar refresh). */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action == Scheduler.ACTION_HEADS_UP) {
+            runCatching { HeadsUp.fire(ctx) }
+            Scheduler.reschedule(ctx)
+            return
+        }
         if (intent.action != Scheduler.ACTION_FIRE) {
             Scheduler.reschedule(ctx)
             return
@@ -50,6 +55,9 @@ class AlarmReceiver : BroadcastReceiver() {
 /** Reboot, app update, clock or time-zone change, exact-alarm permission granted. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            runCatching { HeadsUp.reportMissed(ctx) }
+        }
         Scheduler.reschedule(ctx)
     }
 }
@@ -59,6 +67,23 @@ class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         when (intent.action) {
             ACTION_DISMISS -> AlarmActions.dismiss(ctx)
+            ACTION_SKIP -> {
+                val id = intent.getStringExtra(EXTRA_ALARM_ID) ?: return
+                val date = intent.getStringExtra(EXTRA_DATE)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() } ?: return
+                Store.update(ctx) { d -> d.copy(alarms = d.alarms.map { if (it.id == id) it.copy(skipDates = it.skipDates + date) else it }) }
+                cancelHeadsUp(ctx)
+                android.widget.Toast.makeText(ctx, "Skipped. It rings as normal after that.", android.widget.Toast.LENGTH_LONG).show()
+            }
+            ACTION_SWAP -> {
+                val date = intent.getStringExtra(EXTRA_DATE)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() } ?: return
+                Store.update(ctx) { d ->
+                    val idx = com.alarmmeing.app.logic.Rotation.weekIndex(date, d.settings)
+                    val cur = d.settings.swappedWeeks
+                    d.copy(settings = d.settings.copy(swappedWeeks = if (idx in cur) cur - idx else cur + idx))
+                }
+                cancelHeadsUp(ctx)
+                android.widget.Toast.makeText(ctx, "Next week swapped", android.widget.Toast.LENGTH_LONG).show()
+            }
             ACTION_SNOOZE -> AlarmActions.snooze(
                 ctx,
                 label = intent.getStringExtra(AlarmService.EXTRA_LABEL) ?: "Alarm",
@@ -73,6 +98,14 @@ class ActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_DISMISS = "com.alarmmeing.app.action.DISMISS"
         const val ACTION_SNOOZE = "com.alarmmeing.app.action.SNOOZE"
+        const val ACTION_SKIP = "com.alarmmeing.app.action.SKIP"
+        const val ACTION_SWAP = "com.alarmmeing.app.action.SWAP"
+        const val EXTRA_ALARM_ID = "alarm_id"
+        const val EXTRA_DATE = "date"
+
+        private fun cancelHeadsUp(ctx: Context) = runCatching {
+            ctx.getSystemService(android.app.NotificationManager::class.java).cancel(HeadsUp.ID_HEADS_UP)
+        }
     }
 }
 
