@@ -30,7 +30,7 @@ After installing: open the app, tap **Fix** on the banner if one appears, and ru
 
 ## Schedule file format
 
-Import with **⋮ → Import schedule…**. Example: [`presets/my-schedule.json`](presets/my-schedule.json).
+Import with **⋮ → Import (AlarmMEing or Tasker)…**. Example: [`presets/example-schedule.json`](presets/example-schedule.json).
 
 ```json
 {

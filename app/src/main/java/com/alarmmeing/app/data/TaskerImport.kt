@@ -137,7 +137,7 @@ object TaskerImport {
         )
     }
 
-    /** "Zaynes Week" -> "Zaynes Week"; trims Tasker's numbering like "1." */
+    /** Trims Tasker label numbering like "1." */
     private fun tidyName(s: String) = s.trim().trimEnd('.').ifBlank { s }
 
     private fun isWeekCond(c: Triple<String, String, String>): Boolean =

@@ -7,4 +7,4 @@
 
 Updating: install the new APK over the old one. Your alarms are kept.
 
-`my-schedule.json` is an example schedule you can load with **⋮ → Import schedule…**.
+Coming from Tasker? Export your Tasker project as XML and load it with **⋮ → Import (AlarmMEing or Tasker)…**.

@@ -1,0 +1,150 @@
+{
+  "format": "alarmmeing",
+  "version": 1,
+  "settings": {
+    "rotationEnabled": true,
+    "weekAName": "Kids' Week",
+    "weekBName": "My Week",
+    "anchorDate": "2026-09-28",
+    "weekStart": 1,
+    "defaultSound": "system:default",
+    "defaultSnooze": 9,
+    "autoStopMinutes": 10,
+    "rampVolume": true,
+    "use24h": false,
+    "onboarded": true
+  },
+  "alarms": [
+    {
+      "id": "c5ecf34f-6a12-549e-b254-9de149623aa2",
+      "hour": 8,
+      "minute": 0,
+      "label": "Wake Up",
+      "days": [
+        6,
+        7
+      ],
+      "weeks": "EVERY",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "ce37513c-ec8b-5077-bfdc-027b872bb7b5",
+      "hour": 6,
+      "minute": 0,
+      "label": "Wake Up",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weeks": "WEEK_A",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "6ba16b8c-028f-5495-8b40-22490b03016d",
+      "hour": 6,
+      "minute": 30,
+      "label": "Breakfast",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weeks": "WEEK_A",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "55eb94f0-0bdd-595c-86c3-cdffba137856",
+      "hour": 7,
+      "minute": 15,
+      "label": "School Drop-off",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weeks": "WEEK_A",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "903f059b-4331-52bf-b72a-ad6ca7ed6280",
+      "hour": 15,
+      "minute": 0,
+      "label": "School Pick-up",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weeks": "WEEK_A",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "bdcb34b8-c246-54d6-913c-56f7431ff61d",
+      "hour": 7,
+      "minute": 0,
+      "label": "Wake Up",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weeks": "WEEK_B",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "2ca85409-d886-5362-8e40-9aa3eceea716",
+      "hour": 8,
+      "minute": 0,
+      "label": "Leave for Work",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "weeks": "WEEK_B",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    },
+    {
+      "id": "fff415a2-a04a-5d19-9f76-e38001f51f07",
+      "hour": 18,
+      "minute": 0,
+      "label": "Gym",
+      "days": [
+        2,
+        4
+      ],
+      "weeks": "WEEK_B",
+      "enabled": true,
+      "vibrate": true,
+      "host": "rabbit"
+    }
+  ],
+  "calendarRules": []
+}

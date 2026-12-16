@@ -35,7 +35,7 @@ class Screenshots {
     )
 
     private val data: AppData by lazy {
-        val f = listOf(File("../presets/my-schedule.json"), File("presets/my-schedule.json")).first { it.exists() }
+        val f = listOf(File("../presets/example-schedule.json"), File("presets/example-schedule.json")).first { it.exists() }
         AppData.fromJson(JSONObject(f.readText()))
     }
 
@@ -57,7 +57,7 @@ class Screenshots {
 
     @Test fun homeEmpty() = paparazzi.snapshot { Frame(t = 5f) { HomeScreen(AppData(), {}, {}, {}) } }
 
-    @Test fun editAlarm() = paparazzi.snapshot { Frame(t = 40f) { EditAlarmScreen(data, data.alarms[15].id) {} } }
+    @Test fun editAlarm() = paparazzi.snapshot { Frame(t = 40f) { EditAlarmScreen(data, data.alarms[3].id) {} } }
 
     @Test fun upcoming() = paparazzi.snapshot { Frame(t = 9f) { UpcomingScreen(data) {} } }
 
