@@ -37,6 +37,11 @@ object Planner {
 
     fun alarmOccursOn(a: Alarm, date: LocalDate, s: AppSettings): Boolean {
         if (!a.enabled) return false
+        return alarmScheduledOn(a, date, s)
+    }
+
+    /** Whether the alarm is set for this day, ignoring its on/off switch. */
+    fun alarmScheduledOn(a: Alarm, date: LocalDate, s: AppSettings): Boolean {
         if (date in s.skipDates) return false
         a.date?.let { return it == date }
         if (date.dayOfWeek !in a.days) return false

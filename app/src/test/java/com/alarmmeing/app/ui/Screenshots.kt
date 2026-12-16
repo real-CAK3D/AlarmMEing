@@ -53,6 +53,8 @@ class Screenshots {
 
     @Test fun home() = paparazzi.snapshot { Frame { HomeScreen(data, {}, {}, {}) } }
 
+    @Test fun alarms() = paparazzi.snapshot { Frame(t = 12f) { AlarmsScreen(data, {}, {}) } }
+
     @Test fun homeEmpty() = paparazzi.snapshot { Frame(t = 5f) { HomeScreen(AppData(), {}, {}, {}) } }
 
     @Test fun editAlarm() = paparazzi.snapshot { Frame(t = 40f) { EditAlarmScreen(data, data.alarms[15].id) {} } }

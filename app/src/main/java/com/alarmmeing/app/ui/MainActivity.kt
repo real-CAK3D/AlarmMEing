@@ -146,9 +146,16 @@ class MainActivity : ComponentActivity() {
 fun App(onImport: () -> Unit, onExport: () -> Unit) {
     val data by Store.flow.collectAsState()
     var route by rememberSaveable { mutableStateOf("home") }
+    // Where the alarm editor was opened from, so Back returns there.
+    var editFrom by rememberSaveable { mutableStateOf("home") }
+    val go: (String) -> Unit = { to ->
+        if (to.startsWith("edit/")) editFrom = if (route.startsWith("edit/")) editFrom else route
+        route = to
+    }
     val back: () -> Unit = {
         route = when {
             route.startsWith("rule/") -> "calendar"
+            route.startsWith("edit/") -> editFrom
             else -> "home"
         }
     }
@@ -171,13 +178,14 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
             label = "route",
         ) { r ->
             when {
-                r == "home" -> HomeScreen(data, nav = { route = it }, onImport = onImport, onExport = onExport)
+                r == "home" -> HomeScreen(data, nav = go, onImport = onImport, onExport = onExport)
+                r == "alarms" -> AlarmsScreen(data, nav = go, onBack = back)
                 r.startsWith("edit/") -> EditAlarmScreen(data, r.removePrefix("edit/").takeIf { it != "new" }, onDone = back)
                 r == "settings" -> SettingsScreen(data, onBack = back)
-                r == "calendar" -> CalendarScreen(data, nav = { route = it }, onBack = back)
+                r == "calendar" -> CalendarScreen(data, nav = go, onBack = back)
                 r.startsWith("rule/") -> EditRuleScreen(data, r.removePrefix("rule/").takeIf { it != "new" }, onDone = back)
                 r == "upcoming" -> UpcomingScreen(data, onBack = back)
-                else -> HomeScreen(data, nav = { route = it }, onImport = onImport, onExport = onExport)
+                else -> HomeScreen(data, nav = go, onImport = onImport, onExport = onExport)
             }
         }
         ringing?.let { r -> RingingBar(r, Modifier.align(Alignment.BottomCenter)) }
