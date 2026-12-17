@@ -263,6 +263,16 @@ private fun DrawScope.themedFace(
             drawCircle(Brush.radialGradient(listOf(W.dusk, W.night).map { it.a(alpha) }, c, R), R * 0.86f, c)
             drawCircle(W.mint.a(0.5f * alpha), R * 0.86f, c, style = Stroke(R * 0.02f))
         }
+        Face.MINIMAL -> {
+            drawCircle(W.night.a(0.85f * alpha), R, c)
+            drawCircle(W.cream.a(0.85f * alpha), R, c, style = Stroke(R * 0.025f))
+        }
+        Face.DECO -> {
+            drawCircle(W.ink.a(0.95f * alpha), R, c)
+            for (i in 0 until 36) rotate(i * 10f, c) { drawLine(W.gold.a(0.22f * alpha), c, Offset(c.x, c.y - R * 0.95f), R * 0.012f) }
+            drawCircle(W.gold.a(alpha), R, c, style = Stroke(R * 0.06f))
+            drawCircle(W.gold.a(0.6f * alpha), R * 0.9f, c, style = Stroke(R * 0.012f))
+        }
         else -> { // SOFT
             drawCircle(Brush.radialGradient(listOf(W.dusk, W.plum, W.night).map { it.a(alpha) }, c - Offset(R * 0.3f, R * 0.3f), R * 1.3f), R, c)
             drawCircle(W.lavender.a(0.7f * alpha), R, c, style = Stroke(R * 0.1f))
@@ -288,6 +298,8 @@ private fun DrawScope.themedFace(
             Face.GAUGE -> drawLine(W.cream.a(alpha), polar(c, a, R * 0.86f), polar(c, a, R * (if (i % 3 == 0) 0.68f else 0.76f)), R * (if (i % 3 == 0) 0.04f else 0.02f))
             Face.COMPASS -> if (i % 3 != 0) drawCircle(W.cream.a(0.7f * alpha), R * 0.025f, p)
             Face.FLORAL -> drawCircle(W.magenta.a(0.8f * alpha), R * (if (i % 3 == 0) 0.05f else 0.03f), polar(c, a, R * 0.68f))
+            Face.MINIMAL -> drawLine(W.cream.a(alpha), polar(c, a, R * 0.84f), polar(c, a, R * (if (i % 3 == 0) 0.7f else 0.78f)), R * (if (i % 3 == 0) 0.03f else 0.015f))
+            Face.DECO -> drawPath(diamondPath(p, R * 0.035f, R * (if (i % 3 == 0) 0.08f else 0.05f)), W.gold.a(alpha))
             else -> drawCircle(W.cream.a(0.8f * alpha), R * (if (i % 3 == 0) 0.05f else 0.03f), p)
         }
     }
@@ -331,6 +343,14 @@ private fun DrawScope.themedFace(
         Face.FLORAL -> {
             rotate(hourA, c) { drawLine(ink.a(alpha), c, Offset(c.x, c.y - R * 0.38f), R * 0.05f, StrokeCap.Round); ov(W.teal.a(alpha), c.x, c.y - R * 0.44f, R * 0.1f, R * 0.16f) }
             rotate(minA, c) { drawLine(ink.a(alpha), c, Offset(c.x, c.y - R * 0.6f), R * 0.03f, StrokeCap.Round); drawPath(suitPath(Offset(c.x, c.y - R * 0.62f), R * 0.07f, pointUp = false), W.rose.a(alpha)) }
+        }
+        Face.MINIMAL -> {
+            rotate(hourA, c) { drawLine(W.cream.a(alpha), c, Offset(c.x, c.y - R * 0.45f), R * 0.035f, StrokeCap.Round) }
+            rotate(minA, c) { drawLine(W.cream.a(alpha), c, Offset(c.x, c.y - R * 0.7f), R * 0.018f, StrokeCap.Round) }
+        }
+        Face.DECO -> {
+            rotate(hourA, c) { drawPath(diamondPath(Offset(c.x, c.y - R * 0.25f), R * 0.06f, R * 0.25f), W.gold.a(alpha)) }
+            rotate(minA, c) { drawPath(diamondPath(Offset(c.x, c.y - R * 0.38f), R * 0.04f, R * 0.38f), W.cream.a(alpha)) }
         }
         else -> {
             rotate(hourA, c) { drawLine(ink.a(alpha), c, Offset(c.x, c.y - R * 0.42f), R * 0.09f, StrokeCap.Round) }

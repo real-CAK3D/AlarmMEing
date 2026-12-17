@@ -120,6 +120,66 @@ class Screenshots {
     @Test fun themeLanternRing() = themed("lantern", 9.3f, true)
 
     /** All six characters large, for checking the drawings. */
+    @Test fun themePaperHome() = themed("paper", 4.30f, false)
+    @Test fun themePaperRing() = themed("paper", 1.60f, true)
+
+    @Test fun themeNoirHome() = themed("noir", 5.67f, false)
+    @Test fun themeNoirRing() = themed("noir", 2.43f, true)
+
+    @Test fun themeCoffeeHome() = themed("coffee", 7.04f, false)
+    @Test fun themeCoffeeRing() = themed("coffee", 3.26f, true)
+
+    @Test fun themeLuxuryHome() = themed("luxury", 8.41f, false)
+    @Test fun themeLuxuryRing() = themed("luxury", 4.09f, true)
+
+    @Test fun themeUsaHome() = themed("usa", 9.78f, false)
+    @Test fun themeUsaRing() = themed("usa", 4.92f, true)
+
+    @Test fun themeRoute66Home() = themed("route66", 11.15f, false)
+    @Test fun themeRoute66Ring() = themed("route66", 5.75f, true)
+
+    @Test fun themeAuroraHome() = themed("aurora", 12.52f, false)
+    @Test fun themeAuroraRing() = themed("aurora", 6.58f, true)
+
+    @Test fun themeGlitchHome() = themed("glitch", 13.89f, false)
+    @Test fun themeGlitchRing() = themed("glitch", 7.41f, true)
+
+    @Test fun themeLavaHome() = themed("lava", 15.26f, false)
+    @Test fun themeLavaRing() = themed("lava", 8.24f, true)
+
+    @Test fun themeHoleHome() = themed("hole", 16.63f, false)
+    @Test fun themeHoleRing() = themed("hole", 9.07f, true)
+
+    @Test fun themeLighthouseHome() = themed("lighthouse", 18.00f, false)
+    @Test fun themeLighthouseRing() = themed("lighthouse", 9.90f, true)
+
+    @Test fun themeZenHome() = themed("zen", 19.37f, false)
+    @Test fun themeZenRing() = themed("zen", 10.73f, true)
+
+    @Test fun themeDinoHome() = themed("dino", 20.74f, false)
+    @Test fun themeDinoRing() = themed("dino", 11.56f, true)
+
+    @Test fun themeSnowHome() = themed("snow", 22.11f, false)
+    @Test fun themeSnowRing() = themed("snow", 12.39f, true)
+
+    @Test fun themeCandyHome() = themed("candy", 23.48f, false)
+    @Test fun themeCandyRing() = themed("candy", 13.22f, true)
+
+    @Test fun themeSpookyHome() = themed("spooky", 24.85f, false)
+    @Test fun themeSpookyRing() = themed("spooky", 14.05f, true)
+
+    @Test fun themeVinylHome() = themed("vinyl", 26.22f, false)
+    @Test fun themeVinylRing() = themed("vinyl", 14.88f, true)
+
+    @Test fun themeGameHome() = themed("game", 27.59f, false)
+    @Test fun themeGameRing() = themed("game", 15.71f, true)
+
+    @Test fun themeKaleidoHome() = themed("kaleido", 28.96f, false)
+    @Test fun themeKaleidoRing() = themed("kaleido", 16.54f, true)
+
+    @Test fun themeRainHome() = themed("rain", 30.33f, false)
+    @Test fun themeRainRing() = themed("rain", 17.37f, true)
+
     @Test fun cast() = paparazzi.snapshot {
         Frame(t = 1.3f) {
             Column(Modifier.fillMaxSize().padding(top = 24.dp), verticalArrangement = Arrangement.SpaceEvenly) {

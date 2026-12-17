@@ -62,10 +62,16 @@ Requires Android 8.0+.
 
 ## Themes
 
-Ten animated themes, each with its own world, colours, fonts, clock face and wake-up scene: **Wonderland**, **Campfire**, **Midnight Garage**, **Mission Control**, **Pixel Arcade**, **Sakura Bloom**, **Cotton Candy Sky**, **Mermaid Lagoon**, **Brass & Steam** and **Lantern Night**. Pick one in Settings → Theme.
+Thirty animated themes, each with its own world, colours, fonts, clock face and wake-up scene:
+
+- **Wonderland**, **Campfire**, **Midnight Garage**, **Mission Control**, **Pixel Arcade**, **Sakura Bloom**, **Cotton Candy Sky**, **Mermaid Lagoon**, **Brass & Steam**, **Lantern Night**
+- **Paper Cut** (light), **Film Noir**, **Coffee Break** (light), **Black Gold**, **Stars & Stripes**, **Route 66**, **Northern Lights**, **Glitch Grid**, **Lava Lamp**, **Event Horizon**
+- **Lighthouse Storm**, **Zen Garden**, **Lost World**, **Snow Globe**, **Sugar Rush**, **Haunted Hollow**, **Vinyl Club**, **Game Day**, **Kaleidoscope**, **Rainy Window**
+
+Pick one in Settings → Theme.
 
 ## Design
 
 AlarmMEing's look is inspired by Lewis Carroll's *Alice's Adventures in Wonderland* (1865) and *Through the Looking-Glass* (1871), both in the public domain: frosted looking-glass panels, drifting pocket watches (some running backwards), tumbling playing cards, a rabbit-hole vortex, a checkerboard floor, and a grin that sometimes appears. All artwork is original and drawn in code.
 
-Fonts are from Google Fonts, under the SIL Open Font License (Special Elite: Apache 2.0); see `licenses/`.
+Fonts are from Google Fonts, under the SIL Open Font License (Special Elite, Chewy and Mountains of Christmas: Apache 2.0); see `licenses/`.

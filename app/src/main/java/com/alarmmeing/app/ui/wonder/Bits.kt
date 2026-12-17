@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -116,7 +117,7 @@ fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
             .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = fontSize.sp, color = Color(0xFF2B1600), maxLines = 1)
+        Text(text, fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = fontSize.sp, color = if (W.gold.luminance() > 0.4f) Color(0xFF1E1408) else Color.White, maxLines = 1)
     }
 }
 

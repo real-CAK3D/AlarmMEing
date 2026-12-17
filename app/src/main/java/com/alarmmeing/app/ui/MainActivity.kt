@@ -92,6 +92,7 @@ class MainActivity : ComponentActivity() {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         setContent {
+            ThemedSystemBars(this)
             AlarmTheme {
                 ProvideWonderTime {
                 App(

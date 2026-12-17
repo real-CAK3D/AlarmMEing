@@ -76,7 +76,7 @@ fun AlarmsScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
         floatingActionButton = { WonderFab(onClick = { nav("edit/new") }) },
         snackbarHost = {
             SnackbarHost(snack) { sd ->
-                Snackbar(sd, containerColor = Color(0xFF2A1252), contentColor = W.cream, actionColor = W.gold, shape = RoundedCornerShape(18.dp))
+                Snackbar(sd, containerColor = W.plum, contentColor = W.text, actionColor = W.gold, shape = RoundedCornerShape(18.dp))
             }
         },
     ) { pad ->

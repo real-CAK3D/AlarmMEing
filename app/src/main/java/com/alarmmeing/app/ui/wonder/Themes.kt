@@ -18,7 +18,7 @@ data class Palette(
 )
 
 /** How the clock faces are drawn in each theme. */
-enum class Face { CLASSIC, COMPASS, GAUGE, HUD, PIXEL, FLORAL, SOFT, PEARL, GEAR }
+enum class Face { CLASSIC, COMPASS, GAUGE, HUD, PIXEL, FLORAL, SOFT, PEARL, GEAR, MINIMAL, DECO }
 
 /** The little bits of wording that carry a theme's personality. */
 data class Copy(
@@ -49,6 +49,8 @@ class WTheme(
     val background: SceneDraw?,
     /** Centre-piece of the ringing screen. Null = Wonderland's characters. */
     val ring: SceneDraw?,
+    /** Light paper-like backgrounds: dark status-bar icons. */
+    val light: Boolean = false,
 )
 
 private const val VS = "\uFE0E" // text (not emoji) presentation
@@ -260,7 +262,7 @@ object Themes {
         background = { t, v, m -> lanternBackground(t, v, m) }, ring = { t, v, m -> lanternRing(t, v, m) },
     )
 
-    val all = listOf(wonderland, campfire, garage, space, arcade, bloom, dream, lagoon, steam, lantern)
+    val all: List<WTheme> by lazy { listOf(wonderland, campfire, garage, space, arcade, bloom, dream, lagoon, steam, lantern) + MoreThemes.list }
 
     fun byId(id: String?): WTheme = all.firstOrNull { it.id == id } ?: wonderland
 

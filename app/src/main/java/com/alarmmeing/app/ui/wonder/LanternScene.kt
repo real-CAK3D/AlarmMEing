@@ -37,7 +37,7 @@ fun DrawScope.lantern(c: Offset, s: Float, t: Float, ph: Float, alpha: Float = 1
     drawCircle(Color.White.a(0.9f * flick * alpha), s * 0.08f, Offset(c.x, c.y + s * 0.38f))
 }
 
-private fun DrawScope.firework(c: Offset, r: Float, f: Float, seed: Int) {
+internal fun DrawScope.firework(c: Offset, r: Float, f: Float, seed: Int) {
     val rnd = Random(seed)
     val col = listOf(W.gold, W.rose, W.teal, W.lavender, W.magenta)[seed % 5]
     val n = 36

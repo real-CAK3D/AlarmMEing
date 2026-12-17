@@ -75,6 +75,7 @@ class RingActivity : ComponentActivity() {
         val h24 = Store.load(this).settings.use24h
 
         setContent {
+            ThemedSystemBars(this)
             AlarmTheme {
                 ProvideWonderTime {
                     val ringing by AlarmService.state.collectAsState()

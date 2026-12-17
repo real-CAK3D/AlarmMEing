@@ -69,7 +69,7 @@ private fun ThemeCard(th: WTheme, selected: Boolean, onPick: () -> Unit) {
                     .padding(horizontal = 10.dp, vertical = 8.dp),
             ) {
                 Text(th.name, fontFamily = th.display, color = th.p.gold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(th.blurb, fontFamily = th.body, color = th.p.cream, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(th.blurb, fontFamily = th.body, color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (selected) {
                 Box(
