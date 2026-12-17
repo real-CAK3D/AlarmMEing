@@ -209,7 +209,7 @@ fun DrawScope.vinylBackground(t: Float, vortex: Float, m: TextMeasurer) {
         val lv = (0.25f + 0.45f * abs(sin(i * 0.9f + t * 5f)) * (0.6f + 0.4f * kick) + 0.2f * abs(sin(i * 0.37f - t * 3f))).coerceAtMost(1f)
         val bh = h * 0.2f * lv
         val x = w * i / bars
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFFF2BD6), Color(0xFF6E5AFF), Color(0xFF00FFC8)), h - bh, h), Offset(x + 2f * dp1, h - bh), Size(w / bars - 4f * dp1, bh))
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFFF2BD6).a(0.6f), Color(0xFF6E5AFF).a(0.6f), Color(0xFF00FFC8).a(0.6f)), h - bh, h), Offset(x + 2f * dp1, h - bh), Size(w / bars - 4f * dp1, bh))
     }
 }
 
@@ -262,11 +262,11 @@ fun DrawScope.gameBackground(t: Float, vortex: Float, m: TextMeasurer) {
     }
     // Scoreboard: dot-matrix clock.
     val sb = Offset(w * 0.5f, h * 0.14f)
-    drawRoundRect(Color(0xFF0A0A0A), Offset(sb.x - w * 0.24f, sb.y - h * 0.05f), Size(w * 0.48f, h * 0.1f), CornerRadius(6f * dp1))
+    drawRoundRect(Color(0xFF0A0A0A).a(0.8f), Offset(sb.x - w * 0.24f, sb.y - h * 0.05f), Size(w * 0.48f, h * 0.1f), CornerRadius(6f * dp1))
     drawRoundRect(Color(0xFFFFB02A).a(0.5f), Offset(sb.x - w * 0.24f, sb.y - h * 0.05f), Size(w * 0.48f, h * 0.1f), CornerRadius(6f * dp1), style = Stroke(1.5f * dp1))
-    label(m, "HOME  WAKE", Offset(sb.x, sb.y - h * 0.025f), d * 0.035f, Color(0xFFFFB02A), Cinzel)
+    label(m, "HOME  WAKE", Offset(sb.x, sb.y - h * 0.025f), d * 0.035f, Color(0xFFFFB02A).a(0.55f), Cinzel)
     val secs = (59 - floor(t).toInt() % 60).toString().padStart(2, '0')
-    label(m, "00:$secs", Offset(sb.x, sb.y + h * 0.018f), d * 0.06f, Color(0xFFFF4A2A), Cinzel)
+    label(m, "00:$secs", Offset(sb.x, sb.y + h * 0.018f), d * 0.06f, Color(0xFFFF4A2A).a(0.6f), Cinzel)
     // Football spiralling across.
     val f = (t * 0.25f) % 1f
     val bx = -w * 0.1f + f * w * 1.2f
@@ -294,7 +294,6 @@ fun DrawScope.gameRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float, m:
         val r = d * (0.42f + 0.03f * sin(t * 8f + i))
         drawLine(Color(0xFFFFB02A).a(0.7f), c + Offset(cos(a), sin(a)) * d * 0.36f, c + Offset(cos(a), sin(a)) * r, d * 0.012f, StrokeCap.Round)
     }
-    label(m, "GAME TIME", c + Offset(0f, d * 0.46f), d * 0.06f, Color(0xFFFFB02A), Cinzel)
 }
 
 /* ================================================================== Kaleidoscope */
@@ -302,7 +301,7 @@ fun DrawScope.gameRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float, m:
 private val shards = pts(271, 9)
 private val kaleidoCols = listOf(Color(0xFFFF3D7F), Color(0xFFFFB82E), Color(0xFF2EE6D6), Color(0xFF7A5CFF), Color(0xFF3DFF8A), Color(0xFFFF6A3D))
 
-internal fun DrawScope.mandala(c: Offset, R: Float, t: Float, folds: Int = 12) {
+internal fun DrawScope.mandala(c: Offset, R: Float, t: Float, folds: Int = 12, sizeK: Float = 1f, alpha: Float = 1f) {
     val seg = 360f / folds
     for (f in 0 until folds) rotate(f * seg, c) {
         val mirror = f % 2 == 1
@@ -311,12 +310,12 @@ internal fun DrawScope.mandala(c: Offset, R: Float, t: Float, folds: Int = 12) {
                 val rr = R * (0.1f + 0.85f * ((p.y + t * 0.03f * p.sp) % 1f))
                 val ang = Math.toRadians((-90.0 + (p.x * seg * 0.9).toDouble() + sin(t * 0.4f + p.ph) * seg * 0.2)).toFloat()
                 val q = c + Offset(cos(ang), sin(ang)) * rr
-                val sz = R * (0.04f + p.s * 0.07f) * (0.6f + 0.4f * rr / R)
+                val sz = R * (0.04f + p.s * 0.07f) * (0.6f + 0.4f * rr / R) * sizeK
                 val col = kaleidoCols[(i + (t * 0.3f).toInt()) % kaleidoCols.size]
                 when (p.k % 3) {
-                    0 -> drawPath(diamondPath(q, sz * 0.5f, sz), col.a(0.8f))
-                    1 -> drawCircle(col.a(0.75f), sz * 0.6f, q)
-                    else -> drawPath(starPath(q, sz, 4, 0.4f, t), col.a(0.8f))
+                    0 -> drawPath(diamondPath(q, sz * 0.5f, sz), col.a(0.8f * alpha))
+                    1 -> drawCircle(col.a(0.75f * alpha), sz * 0.6f, q)
+                    else -> drawPath(starPath(q, sz, 4, 0.4f, t), col.a(0.8f * alpha))
                 }
             }
         }
@@ -330,8 +329,8 @@ fun DrawScope.kaleidoBackground(t: Float, vortex: Float, @Suppress("UNUSED_PARAM
     vSky(0f to Color(0xFF0A0418), 0.5f to Color(0xFF16062A), 1f to Color(0xFF060212))
     val c = Offset(w / 2, h * 0.42f)
     val R = maxOf(w, h) * 0.75f
-    rotate(t * 6f * (1f + vortex * 4f), c) { mandala(c, R, t) }
-    rotate(-t * 10f, c) { mandala(c, R * 0.45f, t * 1.3f + 7f, 8) }
+    rotate(t * 6f * (1f + vortex * 4f), c) { mandala(c, R, t, sizeK = 0.5f, alpha = 0.6f) }
+    rotate(-t * 10f, c) { mandala(c, R * 0.45f, t * 1.3f + 7f, 8, sizeK = 0.7f, alpha = 0.7f) }
     for (k in 1..6) drawCircle(Color.White.a(0.05f), d * 0.1f * k, c, style = Stroke(dp1))
     drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.a(0.55f)), c, maxOf(w, h) * 0.75f))
 }
@@ -410,7 +409,7 @@ fun DrawScope.rainRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float, @S
     }
     for (k in 0 until 4) {
         val f = ((cyc - 0.35f) / 0.65f - k * 0.18f)
-        if (f in 0f..1f) drawOval(Color(0xFF9AD0FF).a(1f - f), Offset(c.x - d * 0.45f * f, c.y - d * 0.15f * f), Size(d * 0.9f * f, d * 0.3f * f), style = Stroke(d * 0.012f))
+        if (f in 0f..1f) drawOval(Color(0xFF9AD0FF).a(1f - f), Offset(c.x - d * 0.48f * f, c.y - d * 0.2f * f), Size(d * 0.96f * f, d * 0.4f * f), style = Stroke(d * 0.016f))
     }
     glowAt(c, d * 0.3f, Color(0xFF6BC8FF), 0.2f)
 }

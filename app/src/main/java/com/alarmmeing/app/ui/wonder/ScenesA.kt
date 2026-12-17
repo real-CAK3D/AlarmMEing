@@ -110,12 +110,12 @@ fun DrawScope.paperRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float, @
     drawCircle(Color(0xFFFFFDF8), d * 0.42f, c)
     drawCircle(Color(0xFFF2B35B).a(0.5f), d * 0.42f, c, style = Stroke(d * 0.012f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
     val loop = Path()
-    fun at(u: Float) = c + Offset(sin(u) * d * 0.3f, sin(u * 2f) * d * 0.14f)
+    fun at(u: Float) = c + Offset(sin(u) * d * 0.28f, sin(u * 2f) * d * 0.16f)
     for (j in 0..60) { val p = at(t * 1.2f - j * 0.05f); if (j == 0) loop.moveTo(p.x, p.y) else loop.lineTo(p.x, p.y) }
     drawPath(loop, W.rose.a(0.6f), style = Stroke(2f * dp1, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f * dp1, 7f * dp1)), cap = StrokeCap.Round))
     val p0 = at(t * 1.2f)
     val p1 = at(t * 1.2f + 0.05f)
-    paperPlane(p0, d * 0.12f, atan2(p1.y - p0.y, p1.x - p0.x))
+    paperPlane(p0, d * 0.17f, atan2(p1.y - p0.y, p1.x - p0.x))
 }
 
 /* ================================================================== Film Noir */

@@ -22,7 +22,7 @@ object MoreThemes {
 
     val paper = WTheme(
         id = "paper", name = "Paper Cut", blurb = "Layered paper hills, folded planes and a zig-zag sun",
-        p = pal("F3EBDD", "FBF6EC", "EADFCB", "E2D3BA", "D8E6DE", "3F8F86", "6FB5A8", "D9604A", "C2456B", "6A5ACD", "8A7FB0", "F2B35B", "D98F2E", "8A5A1A", "2A2420", "2E2823", "6E6458"),
+        p = pal("F3EBDD", "FBF6EC", "EADFCB", "E2D3BA", "D8E6DE", "3F8F86", "6FB5A8", "D9604A", "C2456B", "6A5ACD", "8A7FB0", "D9822B", "C06A1A", "E0A050", "2A2420", "2E2823", "6E6458"),
         display = ff(R.font.paper_display to FontWeight.Normal),
         numbers = ff(R.font.paper_display to FontWeight.Normal),
         body = ff(R.font.paper_body to FontWeight.Normal),
@@ -121,8 +121,8 @@ object MoreThemes {
     val glitch = WTheme(
         id = "glitch", name = "Glitch Grid", blurb = "Hex rain, wireframe terrain and an RGB-split cube",
         p = pal("02030A", "060812", "0E0A20", "160E30", "001A1A", "00E5FF", "8AFFF6", "FF2BD6", "FF1A9A", "6E5AFF", "B8A8FF", "00FFC8", "00C8A0", "006A5A", "EAFFFF", "E8F8FF", "7AA0B0"),
-        display = ff(R.font.glitch_display to FontWeight.Normal),
-        numbers = ff(R.font.hole_display to FontWeight.Normal),
+        display = ff(R.font.garage_numbers to FontWeight.Normal),
+        numbers = ff(R.font.space_numbers to FontWeight.Normal),
         body = outfit,
         glyphs = listOf("▓$VS", "▒$VS", "░$VS", "█$VS"),
         quotes = listOf("Wake.exe has started.", "Reboot complete.", "Signal acquired.", "Hello, world. Hello, you."),
@@ -149,8 +149,8 @@ object MoreThemes {
     val hole = WTheme(
         id = "hole", name = "Event Horizon", blurb = "A black hole, a blazing accretion disk and bent starlight",
         p = pal("000000", "05030A", "0E0A16", "181020", "0A0A12", "FFB25A", "FFE6B0", "FF6A2A", "FF4A3A", "6A5AFF", "B0A8D8", "FFC07A", "E08A3A", "6A3A12", "FFF2E0", "FFF4EA", "A89888"),
-        display = ff(R.font.hole_display to FontWeight.Normal),
-        numbers = ff(R.font.hole_display to FontWeight.Normal),
+        display = ff(R.font.aurora_display to FontWeight.Normal),
+        numbers = ff(R.font.aurora_display to FontWeight.Normal),
         body = outfit,
         glyphs = listOf("◉$VS", "◎$VS", "✺$VS", "⊙$VS"),
         quotes = listOf("Time bends. Alarms don't.", "Escape velocity: get up.", "Past the point of snoozing.", "Gravity is strong. You are stronger."),

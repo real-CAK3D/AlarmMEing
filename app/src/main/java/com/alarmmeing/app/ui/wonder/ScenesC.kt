@@ -188,14 +188,17 @@ fun DrawScope.zenRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float, @Su
     val cyc = (t % 5f) / 5f
     val sweep = smooth01(cyc / 0.5f) * 330f
     val fade = if (cyc > 0.8f) 1f - (cyc - 0.8f) / 0.2f else 1f
-    val n = 60
+    val n = 160
+    fun at(u: Float): Offset {
+        val a = Math.toRadians((-80.0 + u * 330.0)).toFloat()
+        val r = d * 0.36f + sin(u * 13f) * d * 0.006f
+        return c + Offset(cos(a) * r, sin(a) * r)
+    }
     for (i in 0 until n) {
         val u = i / n.toFloat()
         if (u * 330f > sweep) break
-        val a = Math.toRadians((-80.0 + u * 330.0)).toFloat()
-        val r = d * 0.36f + sin(u * 13f) * d * 0.006f
-        val wdt = d * (0.05f - u * 0.03f)
-        drawCircle(Color(0xFFF4E8D0).a(0.9f * fade), wdt / 2f, c + Offset(cos(a) * r, sin(a) * r))
+        val wdt = d * (0.06f - u * 0.042f)
+        drawLine(Color(0xFFF4E8D0).a(0.92f * fade), at(u), at(u + 1f / n), wdt, StrokeCap.Round)
     }
     drawCircle(Color(0xFFC0392B).a(fade), d * 0.05f, c + Offset(d * 0.22f, d * 0.24f))
 }
@@ -351,12 +354,12 @@ fun DrawScope.snowBackground(t: Float, vortex: Float, @Suppress("UNUSED_PARAMETE
         }
     }
     ridge(h * 0.66f, h * 0.04f, 1f, Color(0xFF2A3A66), 2f)
-    drawRect(Brush.verticalGradient(listOf(Color(0xFFE6EEFF), Color(0xFFC8D6F2)), h * 0.72f, h), Offset(0f, h * 0.72f), Size(w, h * 0.28f))
-    ridge(h * 0.73f, h * 0.02f, 4f, Color(0xFFE6EEFF), 3f)
-    pine(Offset(w * 0.1f, h * 0.76f), h * 0.18f, Color(0xFF1E4A3A))
-    pine(Offset(w * 0.9f, h * 0.78f), h * 0.2f, Color(0xFF1E4A3A))
-    house(Offset(w * 0.36f, h * 0.76f), d * 0.16f, Color(0xFFB8503A), true, t)
-    house(Offset(w * 0.64f, h * 0.78f), d * 0.13f, Color(0xFF5A6A9A), true, t + 1f)
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF8A9CC8), Color(0xFF4A5A88)), h * 0.8f, h), Offset(0f, h * 0.8f), Size(w, h * 0.2f))
+    ridge(h * 0.81f, h * 0.02f, 4f, Color(0xFF8A9CC8), 3f)
+    pine(Offset(w * 0.08f, h * 0.86f), h * 0.14f, Color(0xFF1E4A3A))
+    pine(Offset(w * 0.92f, h * 0.88f), h * 0.15f, Color(0xFF1E4A3A))
+    house(Offset(w * 0.3f, h * 0.88f), d * 0.12f, Color(0xFFB8503A), true, t)
+    house(Offset(w * 0.7f, h * 0.9f), d * 0.1f, Color(0xFF5A6A9A), true, t + 1f)
     globeSnow.forEach { p ->
         val c = Offset((p.x + wiggle(t * 0.4f * p.sp + p.ph) * 0.03f * (1f + vortex * 4f)) * w, wrapf(p.y + t * 0.025f * p.sp) * h)
         drawCircle(Color.White.a(0.75f), (1f + p.s * 2f) * dp1, c)
@@ -446,7 +449,7 @@ fun DrawScope.candyBackground(t: Float, vortex: Float, @Suppress("UNUSED_PARAMET
         drawArc(col, 180f, 180f, true, Offset(x - r, h * 0.86f - r), Size(r * 2, r * 2))
         drawArc(Color.White.a(0.25f), 200f, 40f, false, Offset(x - r * 0.8f, h * 0.86f - r * 0.8f), Size(r * 1.6f, r * 1.6f), style = Stroke(r * 0.08f, cap = StrokeCap.Round))
     }
-    drawRect(Color(0xFFFFD6E8), Offset(0f, h * 0.86f), Size(w, h * 0.14f))
+    drawRect(Color(0xFF9A3A7A), Offset(0f, h * 0.86f), Size(w, h * 0.14f))
     for (i in 0 until 10) drawCircle(candyCols[i % 6].a(0.6f), d * 0.012f, Offset(w * (i + 0.5f) / 10f, h * 0.93f))
     lollipop(Offset(w * 0.18f, h * 0.55f + sin(t) * d * 0.01f), d * 0.09f, t * 60f, Color(0xFFFF6FAE), Color.White)
     lollipop(Offset(w * 0.84f, h * 0.6f + sin(t + 2f) * d * 0.01f), d * 0.07f, -t * 70f, Color(0xFF6FD3FF), Color.White)

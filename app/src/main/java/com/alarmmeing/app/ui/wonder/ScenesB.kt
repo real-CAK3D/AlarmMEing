@@ -44,7 +44,7 @@ internal fun DrawScope.wavingFlag(tl: Offset, fw: Float, fh: Float, t: Float, am
         val u = i / cols.toFloat()
         val ph = u * 9f - t * 3f
         val dy = sin(ph) * amp * u
-        val shade = 0.82f + 0.18f * cos(ph)
+        val shade = 0.62f + 0.16f * cos(ph)
         val x = tl.x + i * cw
         for (s in 0 until 13) {
             val col = if (s % 2 == 0) usRed else Color.White
@@ -63,7 +63,7 @@ internal fun DrawScope.wavingFlag(tl: Offset, fw: Float, fh: Float, t: Float, am
             val sx = cantonW * ((if (row % 2 == 0) 1f else 2f) + k * 2f) / 12f
             val u = sx / fw
             val dy = sin(u * 9f - t * 3f) * amp * u
-            drawPath(starPath(Offset(tl.x + sx, tl.y + dy + cantonH * (row + 1) / 10f), fh * 0.022f), Color.White)
+            drawPath(starPath(Offset(tl.x + sx, tl.y + dy + cantonH * (row + 1) / 10f), fh * 0.022f), Color.White.a(0.8f))
         }
     }
 }
@@ -257,7 +257,7 @@ fun DrawScope.auroraBackground(t: Float, vortex: Float, @Suppress("UNUSED_PARAME
     drawPath(Path().apply { moveTo(cab.x - d * 0.075f, cab.y - d * 0.05f); lineTo(cab.x, cab.y - d * 0.1f); lineTo(cab.x + d * 0.075f, cab.y - d * 0.05f); close() }, Color(0xFFDDE8F5))
     drawRect(Color(0xFFFFC46B), Offset(cab.x - d * 0.02f, cab.y - d * 0.035f), Size(d * 0.018f, d * 0.018f))
     glowAt(Offset(cab.x - d * 0.011f, cab.y - d * 0.026f), d * 0.06f, Color(0xFFFFC46B), 0.4f)
-    drawRect(Color(0xFFDDE8F5), Offset(0f, h * 0.9f), Size(w, h * 0.1f))
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF5A6E8E), Color(0xFF3A4A66)), h * 0.9f, h), Offset(0f, h * 0.9f), Size(w, h * 0.1f))
     snowfall.forEach { p ->
         val c = Offset((p.x + wiggle(t * 0.3f * p.sp + p.ph) * 0.02f) * w, wrapf(p.y + t * 0.03f * p.sp) * h)
         drawCircle(Color.White.a(0.6f), (0.8f + p.s * 1.6f) * dp1, c)
@@ -404,7 +404,7 @@ fun DrawScope.lavaBackground(t: Float, vortex: Float, @Suppress("UNUSED_PARAMETE
     val d = dmin
     vSky(0f to Color(0xFF2A0838), 0.5f to Color(0xFF5A0F4A), 1f to Color(0xFFB0283A))
     val tt = t * (1f + vortex * 2f)
-    val cs = blobCentres(tt, w, h, d * 1.6f, h * 0.05f, h * 0.95f)
+    val cs = blobCentres(tt, w, h, d * 1.15f, h * 0.05f, h * 0.95f)
     translate(0f, 0f) {
         goo(cs.map { (c, r) -> c to r * 1.25f }, Color(0xFFFF5A3C).a(0.18f))
         goo(cs, Color(0xFFFF7A2E))
