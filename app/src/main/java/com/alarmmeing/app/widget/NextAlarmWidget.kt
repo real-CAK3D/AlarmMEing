@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import androidx.compose.ui.graphics.toArgb
 import com.alarmmeing.app.R
 import com.alarmmeing.app.data.Store
 import com.alarmmeing.app.logic.Fmt
@@ -46,6 +47,10 @@ class NextAlarmWidget : AppWidgetProvider() {
 
             val rv = RemoteViews(ctx.packageName, R.layout.widget_next)
             rv.setTextViewText(R.id.w_title, title)
+            val pal = com.alarmmeing.app.ui.wonder.Themes.byId(s.theme).p
+            rv.setTextColor(R.id.w_title, pal.gold.toArgb())
+            rv.setTextColor(R.id.w_next, pal.cream.toArgb())
+            rv.setTextColor(R.id.w_list, pal.lavender.toArgb())
             rv.setTextViewText(R.id.w_next, nextText)
             rv.setTextViewText(R.id.w_list, list)
             rv.setOnClickPendingIntent(

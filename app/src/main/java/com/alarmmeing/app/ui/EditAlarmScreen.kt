@@ -2,6 +2,8 @@
 
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.Themes
+import com.alarmmeing.app.ui.wonder.G
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -191,7 +193,7 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
             )
 
             if (a.date == null) {
-                SectionTitle("Skip & pause", suit = "♠\uFE0E")
+                SectionTitle("Skip & pause", suit = "${G.b}")
                 val today = LocalDate.now()
                 val nextDate = remember(a.days, a.weeks, a.pausedUntil, a.endDate, a.hour, a.minute, s) {
                     Planner.nextDateIgnoringSkips(a, s, System.currentTimeMillis())
@@ -229,7 +231,8 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
                 )
             }
 
-            SectionTitle("Who wakes you", suit = "♣\uFE0E")
+            if (Themes.current.id == "wonderland") {
+            SectionTitle("Who wakes you", suit = "${G.d}")
             Row(
                 Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -256,6 +259,7 @@ fun EditAlarmScreen(data: AppData, id: String?, onDone: () -> Unit) {
                 }
             }
             Tagline(Host.of(a.host).quote)
+            }
 
             if (original != null) {
                 SectionTitle("More")

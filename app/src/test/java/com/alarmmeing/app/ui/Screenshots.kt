@@ -11,6 +11,7 @@ import app.cash.paparazzi.Paparazzi
 import com.alarmmeing.app.model.AppData
 import com.alarmmeing.app.ui.wonder.LocalWonderTime
 import com.alarmmeing.app.ui.wonder.Host
+import com.alarmmeing.app.ui.wonder.Themes
 import com.alarmmeing.app.ui.wonder.HostPortrait
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,6 +77,47 @@ class Screenshots {
     @Test fun ringQueen() = ring(Host.QUEEN, 2f)
     @Test fun ringCaterpillar() = ring(Host.CATERPILLAR, 2f)
     @Test fun ringAlice() = ring(Host.ALICE, 2f)
+
+    private fun themed(id: String, t: Float, ring: Boolean) {
+        Themes.currentId = id
+        try {
+            paparazzi.snapshot {
+                Frame(t = t, vortex = if (ring) 1f else 0f) {
+                    if (ring) RingScreen("School run", System.currentTimeMillis(), 9, false, {}, {})
+                    else HomeScreen(data, {}, {}, {})
+                }
+            }
+        } finally {
+            Themes.currentId = "wonderland"
+        }
+    }
+
+    @Test fun themeCampfireHome() = themed("campfire", 3.3f, false)
+    @Test fun themeCampfireRing() = themed("campfire", 2.1f, true)
+
+    @Test fun themeGarageHome() = themed("garage", 5.0f, false)
+    @Test fun themeGarageRing() = themed("garage", 3.0f, true)
+
+    @Test fun themeSpaceHome() = themed("space", 6.7f, false)
+    @Test fun themeSpaceRing() = themed("space", 3.9f, true)
+
+    @Test fun themeArcadeHome() = themed("arcade", 8.4f, false)
+    @Test fun themeArcadeRing() = themed("arcade", 4.8f, true)
+
+    @Test fun themeBloomHome() = themed("bloom", 10.1f, false)
+    @Test fun themeBloomRing() = themed("bloom", 5.7f, true)
+
+    @Test fun themeDreamHome() = themed("dream", 11.8f, false)
+    @Test fun themeDreamRing() = themed("dream", 6.6f, true)
+
+    @Test fun themeLagoonHome() = themed("lagoon", 13.5f, false)
+    @Test fun themeLagoonRing() = themed("lagoon", 7.5f, true)
+
+    @Test fun themeSteamHome() = themed("steam", 15.2f, false)
+    @Test fun themeSteamRing() = themed("steam", 8.4f, true)
+
+    @Test fun themeLanternHome() = themed("lantern", 16.9f, false)
+    @Test fun themeLanternRing() = themed("lantern", 9.3f, true)
 
     /** All six characters large, for checking the drawings. */
     @Test fun cast() = paparazzi.snapshot {

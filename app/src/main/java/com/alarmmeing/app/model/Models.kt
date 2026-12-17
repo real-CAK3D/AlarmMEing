@@ -247,8 +247,11 @@ data class AppSettings(
     /** Evening heads-up: "off", "week" (only before the week changes) or "daily". */
     val headsUp: String = "week",
     val headsUpMinute: Int = 19 * 60,
+    /** Look of the app: see ui.wonder.Themes. */
+    val theme: String = "wonderland",
 ) {
     fun toJson(): JSONObject = JSONObject()
+        .put("theme", theme)
         .put("headsUp", headsUp)
         .put("headsUpMinute", headsUpMinute)
         .put("rotationEnabled", rotationEnabled)
@@ -296,6 +299,7 @@ data class AppSettings(
                 onboarded = o.optBoolean("onboarded", false),
                 headsUp = o.optString("headsUp", "week").takeIf { it in setOf("off", "week", "daily") } ?: "week",
                 headsUpMinute = o.optInt("headsUpMinute", 19 * 60).coerceIn(0, 24 * 60 - 1),
+                theme = o.optString("theme", "wonderland").ifBlank { "wonderland" },
             )
         }
     }

@@ -76,6 +76,11 @@ fun PocketWatch(
         } else {
             h += m / 60f
         }
+        val face = Themes.current.face
+        if (face != Face.CLASSIC && face != Face.GEAR) {
+            themedFace(face, h, m, sec, ornate, numerals, progress, dim, spin, measurer)
+            return@Canvas
+        }
         val alpha = if (dim) 0.45f else 1f
         val R = size.minDimension / 2f * (if (ornate) 0.80f else 0.94f)
         val c = Offset(size.width / 2f, size.height / 2f + if (ornate) R * 0.12f else 0f)
@@ -147,7 +152,14 @@ fun PocketWatch(
             }
         }
 
-        // Bezel.
+        // Bezel (a toothed rim on the steam theme).
+        if (face == Face.GEAR) {
+            for (i in 0 until 24) {
+                rotate(i * 15f, c) {
+                    drawRect(W.goldDeep.a(alpha), Offset(c.x - R * 0.06f, c.y - R * 1.14f), Size(R * 0.12f, R * 0.12f))
+                }
+            }
+        }
         drawCircle(brush = goldRing, radius = R, center = c, style = Stroke(R * 0.09f))
         drawCircle(W.cream.a(0.5f * alpha), R * 1.045f, c, style = Stroke(R * 0.01f))
 
@@ -197,4 +209,134 @@ private fun DrawScope.minuteHand(c: Offset, R: Float, alpha: Float) {
 private fun DrawScope.secondHand(c: Offset, R: Float, alpha: Float) {
     drawLine(W.rose.a(alpha), c + Offset(0f, R * 0.2f), Offset(c.x, c.y - R * 0.86f), strokeWidth = R * 0.014f, cap = StrokeCap.Round)
     drawPath(suitPath(Offset(c.x, c.y + R * 0.24f), R * 0.06f, pointUp = false), W.rose.a(alpha))
+}
+
+
+/** The other themes' clock faces. Same job as the pocket watch, each in its own style. */
+private fun DrawScope.themedFace(
+    face: Face, h: Float, m: Float, sec: Float?, large: Boolean, numerals: Boolean,
+    progress: Float?, dim: Boolean, spin: Float, measurer: androidx.compose.ui.text.TextMeasurer,
+) {
+    val alpha = if (dim) 0.45f else 1f
+    val R = size.minDimension / 2f * 0.9f
+    val c = center
+    val hourA = (h % 12f) * 30f + spin / 12f
+    val minA = m * 6f + spin
+    glowAt(c, R * 1.35f, W.gold, 0.16f * alpha)
+
+    // Face and rim.
+    when (face) {
+        Face.PIXEL -> {
+            val px = R * 0.1f
+            drawRect(W.night.a(0.9f * alpha), Offset(c.x - R, c.y - R), Size(R * 2, R * 2))
+            for (i in 0 until 20) {
+                val o = -R + i * px
+                for ((x, y) in listOf(o to -R, o to R - px, -R to o, R - px to o)) drawRect(W.teal.a(alpha), Offset(c.x + x, c.y + y), Size(px * 0.9f, px * 0.9f))
+            }
+        }
+        Face.HUD -> {
+            drawCircle(W.ink.a(0.7f * alpha), R, c)
+            drawCircle(W.teal.a(0.7f * alpha), R, c, style = Stroke(R * 0.025f))
+            drawCircle(W.teal.a(0.3f * alpha), R * 0.86f, c, style = Stroke(R * 0.01f))
+            drawArc(W.teal.a(0.8f * alpha), -100f, 40f, false, Offset(c.x - R * 1.08f, c.y - R * 1.08f), Size(R * 2.16f, R * 2.16f), style = Stroke(R * 0.035f))
+            drawArc(W.teal.a(0.8f * alpha), 80f, 40f, false, Offset(c.x - R * 1.08f, c.y - R * 1.08f), Size(R * 2.16f, R * 2.16f), style = Stroke(R * 0.035f))
+        }
+        Face.GAUGE -> {
+            drawCircle(Brush.radialGradient(listOf(W.plum, W.ink).map { it.a(alpha) }, c, R), R, c)
+            drawCircle(W.teal.a(0.6f * alpha), R, c, style = Stroke(R * 0.04f))
+            drawArc(W.rose.a(alpha), -60f, 50f, false, Offset(c.x - R * 0.88f, c.y - R * 0.88f), Size(R * 1.76f, R * 1.76f), style = Stroke(R * 0.07f))
+        }
+        Face.COMPASS -> {
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF233A33), W.ink).map { it.a(alpha) }, c, R), R, c)
+            drawCircle(W.gold.a(alpha), R, c, style = Stroke(R * 0.08f))
+            for (k in 0 until 8) rotate(k * 45f, c) {
+                drawPath(diamondPath(Offset(c.x, c.y - R * 0.38f), R * (if (k % 2 == 0) 0.08f else 0.05f), R * (if (k % 2 == 0) 0.38f else 0.25f)), W.cream.a(0.18f * alpha))
+            }
+        }
+        Face.FLORAL -> {
+            for (i in 0 until 12) rotate(i * 30f, c) { ov(W.rose.a(0.85f * alpha), c.x, c.y - R * 0.86f, R * 0.26f, R * 0.34f) }
+            drawCircle(Brush.radialGradient(listOf(W.cream, Color(0xFFFFE3EE)).map { it.a(alpha) }, c, R), R * 0.8f, c)
+            drawCircle(W.magenta.a(0.5f * alpha), R * 0.8f, c, style = Stroke(R * 0.02f))
+        }
+        Face.PEARL -> {
+            for (i in 0 until 16) rotate(i * 22.5f, c) { drawCircle(Brush.radialGradient(listOf(Color.White, W.gold, W.lavender).map { it.a(alpha) }, Offset(c.x, c.y - R * 0.95f), R * 0.12f), R * 0.1f, Offset(c.x, c.y - R * 0.95f)) }
+            drawCircle(Brush.radialGradient(listOf(W.dusk, W.night).map { it.a(alpha) }, c, R), R * 0.86f, c)
+            drawCircle(W.mint.a(0.5f * alpha), R * 0.86f, c, style = Stroke(R * 0.02f))
+        }
+        else -> { // SOFT
+            drawCircle(Brush.radialGradient(listOf(W.dusk, W.plum, W.night).map { it.a(alpha) }, c - Offset(R * 0.3f, R * 0.3f), R * 1.3f), R, c)
+            drawCircle(W.lavender.a(0.7f * alpha), R, c, style = Stroke(R * 0.1f))
+        }
+    }
+
+    // Countdown ring.
+    if (progress != null) {
+        val rr = R * 0.7f
+        drawArc(
+            Brush.sweepGradient(listOf(W.teal, W.mint, W.rose, W.gold, W.teal).map { it.a(alpha) }, c), -90f, 360f * progress.coerceIn(0f, 1f), false,
+            Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(R * 0.05f, cap = StrokeCap.Round),
+        )
+    }
+
+    // Hour marks.
+    for (i in 0 until 12) {
+        val a = i * (PI.toFloat() / 6f)
+        val p = polar(c, a, R * 0.78f)
+        when (face) {
+            Face.PIXEL -> drawRect(W.gold.a(alpha), p - Offset(R * 0.04f, R * 0.04f), Size(R * 0.08f, R * 0.08f))
+            Face.HUD -> drawLine(W.teal.a(alpha), polar(c, a, R * 0.72f), polar(c, a, R * (if (i % 3 == 0) 0.62f else 0.68f)), R * 0.02f)
+            Face.GAUGE -> drawLine(W.cream.a(alpha), polar(c, a, R * 0.86f), polar(c, a, R * (if (i % 3 == 0) 0.68f else 0.76f)), R * (if (i % 3 == 0) 0.04f else 0.02f))
+            Face.COMPASS -> if (i % 3 != 0) drawCircle(W.cream.a(0.7f * alpha), R * 0.025f, p)
+            Face.FLORAL -> drawCircle(W.magenta.a(0.8f * alpha), R * (if (i % 3 == 0) 0.05f else 0.03f), polar(c, a, R * 0.68f))
+            else -> drawCircle(W.cream.a(0.8f * alpha), R * (if (i % 3 == 0) 0.05f else 0.03f), p)
+        }
+    }
+    if (large && numerals && R > 70f) {
+        val labels = when (face) {
+            Face.COMPASS -> listOf("N", "E", "S", "W")
+            Face.GAUGE, Face.HUD, Face.PIXEL -> listOf("12", "3", "6", "9")
+            else -> emptyList()
+        }
+        labels.forEachIndexed { i, s ->
+            val col = if (face == Face.COMPASS && i == 0) W.rose else W.cream
+            label(measurer, s, polar(c, i * (PI.toFloat() / 2f), R * 0.56f), R * 0.17f, col.a(alpha), Cinzel)
+        }
+    }
+
+    // Hands.
+    val ink = when (face) { Face.FLORAL -> W.plum; else -> W.cream }
+    when (face) {
+        Face.COMPASS -> {
+            rotate(minA, c) {
+                drawPath(diamondPath(Offset(c.x, c.y - R * 0.33f), R * 0.07f, R * 0.36f), W.rose.a(alpha))
+                drawPath(diamondPath(Offset(c.x, c.y + R * 0.25f), R * 0.06f, R * 0.25f), W.cream.a(alpha))
+            }
+            rotate(hourA, c) { drawLine(W.gold.a(alpha), c, Offset(c.x, c.y - R * 0.42f), R * 0.06f, StrokeCap.Round) }
+        }
+        Face.PIXEL -> {
+            rotate(hourA, c) { drawRect(W.gold.a(alpha), Offset(c.x - R * 0.05f, c.y - R * 0.45f), Size(R * 0.1f, R * 0.45f)) }
+            rotate(minA, c) { drawRect(W.cream.a(alpha), Offset(c.x - R * 0.035f, c.y - R * 0.68f), Size(R * 0.07f, R * 0.68f)) }
+        }
+        Face.HUD -> {
+            rotate(hourA, c) { drawLine(W.teal.a(alpha), c, Offset(c.x, c.y - R * 0.42f), R * 0.03f) }
+            rotate(minA, c) { drawLine(W.mint.a(alpha), c, Offset(c.x, c.y - R * 0.66f), R * 0.015f); drawCircle(W.mint.a(alpha), R * 0.03f, Offset(c.x, c.y - R * 0.66f)) }
+        }
+        Face.GAUGE -> {
+            rotate(hourA, c) { drawLine(W.cream.a(alpha), c, Offset(c.x, c.y - R * 0.45f), R * 0.06f, StrokeCap.Round) }
+            rotate(minA, c) {
+                drawLine(W.rose.a(0.35f * alpha), c, Offset(c.x, c.y - R * 0.78f), R * 0.08f, StrokeCap.Round)
+                drawLine(W.rose.a(alpha), c, Offset(c.x, c.y - R * 0.78f), R * 0.028f, StrokeCap.Round)
+            }
+        }
+        Face.FLORAL -> {
+            rotate(hourA, c) { drawLine(ink.a(alpha), c, Offset(c.x, c.y - R * 0.38f), R * 0.05f, StrokeCap.Round); ov(W.teal.a(alpha), c.x, c.y - R * 0.44f, R * 0.1f, R * 0.16f) }
+            rotate(minA, c) { drawLine(ink.a(alpha), c, Offset(c.x, c.y - R * 0.6f), R * 0.03f, StrokeCap.Round); drawPath(suitPath(Offset(c.x, c.y - R * 0.62f), R * 0.07f, pointUp = false), W.rose.a(alpha)) }
+        }
+        else -> {
+            rotate(hourA, c) { drawLine(ink.a(alpha), c, Offset(c.x, c.y - R * 0.42f), R * 0.09f, StrokeCap.Round) }
+            rotate(minA, c) { drawLine(W.gold.a(alpha), c, Offset(c.x, c.y - R * 0.64f), R * 0.06f, StrokeCap.Round) }
+        }
+    }
+    if (sec != null) rotate(sec * 6f, c) { drawLine(W.rose.a(alpha), c + Offset(0f, R * 0.15f), Offset(c.x, c.y - R * 0.75f), R * 0.015f, StrokeCap.Round) }
+    drawCircle(W.gold.a(alpha), R * 0.07f, c)
 }

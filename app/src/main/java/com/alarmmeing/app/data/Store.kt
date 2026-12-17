@@ -26,6 +26,7 @@ object Store {
             val d = read(ctx.applicationContext)
             cache = d
             _flow.value = d
+            com.alarmmeing.app.ui.wonder.Themes.currentId = d.settings.theme
             return d
         }
     }
@@ -56,6 +57,7 @@ object Store {
             write(app, next)
             cache = next
             _flow.value = next
+            com.alarmmeing.app.ui.wonder.Themes.currentId = next.settings.theme
             next
         }
         if (reschedule) Scheduler.reschedule(app)

@@ -2,6 +2,8 @@
 
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.Themes
+import com.alarmmeing.app.ui.wonder.G
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,7 +66,7 @@ fun AlarmsScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
     val deleteWithUndo: (Alarm) -> Unit = { a ->
         Store.update(ctx) { d -> d.copy(alarms = d.alarms.filter { it.id != a.id }) }
         scope.launch {
-            val r = snack.showSnackbar("Off with its head! “${a.label.ifBlank { "Alarm" }}” deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+            val r = snack.showSnackbar("${Themes.current.copy.delete} “${a.label.ifBlank { "Alarm" }}” deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
             if (r == SnackbarResult.ActionPerformed) Store.update(ctx) { d -> d.copy(alarms = d.alarms + a) }
         }
     }
@@ -104,18 +106,18 @@ fun AlarmsScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
                         any = true
                         val label = if (day == today) "Today" else if (day == today.plusDays(1)) "Tomorrow" else Fmt.shortDate(day)
                         val week = if (s.rotationEnabled) Rotation.weekName(day, s) else null
-                        item(key = "d_$day") { OrnateHeader(label, if (day == today) "♥︎" else "♦︎", trailing = week) }
+                        item(key = "d_$day") { OrnateHeader(label, if (day == today) "${G.a}" else "${G.c}", trailing = week) }
                         items(list, key = { "${day}_${it.id}" }) { a ->
                             Box(Modifier.animateItem()) { SwipeAlarm(a, s, onOpen = { nav("edit/${a.id}") }, onDelete = deleteWithUndo) }
                         }
                     } else if (day in s.skipDates) {
-                        item(key = "d_$day") { OrnateHeader(Fmt.shortDate(day), "♣︎", trailing = "skip day") }
+                        item(key = "d_$day") { OrnateHeader(Fmt.shortDate(day), "${G.d}", trailing = "skip day") }
                     }
                     d = d.plusDays(1)
                 }
                 if (!any) item {
                     Text("Nothing left to ring this week.", fontFamily = Outfit, fontSize = 15.sp, color = W.textDim, modifier = Modifier.padding(top = 12.dp))
-                    Tagline("“I can’t go back to yesterday, because I was a different person then.”")
+                    Tagline(com.alarmmeing.app.ui.wonder.Quotes.today())
                 }
                 item {
                     Text(
@@ -127,9 +129,9 @@ fun AlarmsScreen(data: AppData, nav: (String) -> Unit, onBack: () -> Unit) {
                 if (s.rotationEnabled) item {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GlassPill("All", { filter = null }, selected = filter == null, height = 38.dp, fontSize = 14)
-                        GlassPill("♥︎ ${s.weekAName}", { filter = WeekMode.WEEK_A }, selected = filter == WeekMode.WEEK_A, height = 38.dp, fontSize = 14)
-                        GlassPill("♠︎ ${s.weekBName}", { filter = WeekMode.WEEK_B }, selected = filter == WeekMode.WEEK_B, height = 38.dp, fontSize = 14)
-                        GlassPill("♦︎ Every week", { filter = WeekMode.EVERY }, selected = filter == WeekMode.EVERY, height = 38.dp, fontSize = 14)
+                        GlassPill("${G.a} ${s.weekAName}", { filter = WeekMode.WEEK_A }, selected = filter == WeekMode.WEEK_A, height = 38.dp, fontSize = 14)
+                        GlassPill("${G.b} ${s.weekBName}", { filter = WeekMode.WEEK_B }, selected = filter == WeekMode.WEEK_B, height = 38.dp, fontSize = 14)
+                        GlassPill("${G.c} Every week", { filter = WeekMode.EVERY }, selected = filter == WeekMode.EVERY, height = 38.dp, fontSize = 14)
                     }
                 }
                 alarmSections(data.alarms, s, filter).forEachIndexed { i, sec ->

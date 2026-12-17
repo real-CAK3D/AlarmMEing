@@ -47,8 +47,36 @@ private fun wrap(v: Float): Float {
  * The animated Wonderland behind every screen.
  * [vortex] 0 = calm (rabbit hole off in the corner), 1 = the ringing screen's full tumble.
  */
+/**
+ * The animated world behind every screen, for the chosen theme ([themeId] defaults to the
+ * current one; previews pass another).
+ */
 @Composable
-fun WonderBackground(modifier: Modifier = Modifier, vortex: Float = 0f) {
+fun WonderBackground(modifier: Modifier = Modifier, vortex: Float = 0f, themeId: String? = null) {
+    val theme = if (themeId == null) Themes.current else Themes.byId(themeId)
+    val draw = theme.background
+    if (draw == null) {
+        WonderlandBackground(modifier, vortex)
+        return
+    }
+    val time = LocalWonderTime.current
+    val m = rememberTextMeasurer(cacheSize = 16)
+    Canvas(modifier.fillMaxSize()) {
+        Themes.drawWith(theme) { draw(time.value, vortex, m) }
+    }
+}
+
+/** A theme's ringing-screen centrepiece. */
+@Composable
+fun ThemeRingScene(theme: WTheme, modifier: Modifier = Modifier) {
+    val draw = theme.ring ?: return
+    val time = LocalWonderTime.current
+    val m = rememberTextMeasurer(cacheSize = 16)
+    Canvas(modifier) { Themes.drawWith(theme) { draw(time.value, 1f, m) } }
+}
+
+@Composable
+private fun WonderlandBackground(modifier: Modifier = Modifier, vortex: Float = 0f) {
     val time = LocalWonderTime.current
     val measurer = rememberTextMeasurer(cacheSize = 8)
     val suits: List<TextLayoutResult> = remember(measurer) {
@@ -79,7 +107,7 @@ fun WonderBackground(modifier: Modifier = Modifier, vortex: Float = 0f) {
         List(70) { Floater(r.nextFloat(), r.nextFloat(), 0.6f + r.nextFloat() * 1.6f, 0.6f + r.nextFloat() * 2f, 0f, r.nextFloat() * TAU, r.nextInt(5), 0f) }
     }
 
-    Canvas(modifier.fillMaxSize()) {
+    Canvas(modifier.fillMaxSize()) { Themes.drawWith(Themes.wonderland) {
         val t = time.value
         val w = size.width
         val h = size.height
@@ -183,6 +211,7 @@ fun WonderBackground(modifier: Modifier = Modifier, vortex: Float = 0f) {
 
         // 11. The Cheshire Cat: appears grin-first, then vanishes tail-first, ending with the grin.
         cheshireCameo(w, h, t)
+    }
     }
 }
 

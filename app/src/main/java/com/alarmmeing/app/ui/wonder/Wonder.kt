@@ -18,39 +18,56 @@ import com.alarmmeing.app.R
 import java.time.LocalDate
 
 /** The Wonderland-at-dusk palette. */
+/** The current theme's palette. Names come from the first (Wonderland) theme. */
 object W {
-    val ink = Color(0xFF0A0718)
-    val night = Color(0xFF140C2E)
-    val plum = Color(0xFF2A1252)
-    val dusk = Color(0xFF3B1863)
-    val deepTeal = Color(0xFF0C2433)
-    val teal = Color(0xFF2EE6C9)
-    val mint = Color(0xFF8CFFE0)
-    val rose = Color(0xFFFF5FA8)
-    val magenta = Color(0xFFD94BFF)
-    val violet = Color(0xFF7B5CFF)
-    val lavender = Color(0xFFCBB8FF)
-    val gold = Color(0xFFFFC76B)
-    val goldDeep = Color(0xFFC8892E)
-    val goldDark = Color(0xFF8A5A12)
-    val cream = Color(0xFFFFF4DE)
-    val text = Color(0xFFF5EFFF)
-    val textDim = Color(0xFFBDB2DE)
+    private val p get() = Themes.current.p
+    val ink get() = p.ink
+    val night get() = p.night
+    val plum get() = p.plum
+    val dusk get() = p.dusk
+    val deepTeal get() = p.deepTeal
+    val teal get() = p.teal
+    val mint get() = p.mint
+    val rose get() = p.rose
+    val magenta get() = p.magenta
+    val violet get() = p.violet
+    val lavender get() = p.lavender
+    val gold get() = p.gold
+    val goldDeep get() = p.goldDeep
+    val goldDark get() = p.goldDark
+    val cream get() = p.cream
+    val text get() = p.text
+    val textDim get() = p.textDim
 }
 
-val Cinzel = FontFamily(
+/** The current theme's four symbols (Wonderland: ♥ ♠ ♦ ♣). */
+object G {
+    val a get() = Themes.current.glyphs[0]
+    val b get() = Themes.current.glyphs[1]
+    val c get() = Themes.current.glyphs[2]
+    val d get() = Themes.current.glyphs[3]
+    /** First and third symbols use the warm accent, the others the cool one. */
+    fun warm(glyph: String) = glyph == a || glyph == c
+}
+
+/** Fonts of the current theme: display (titles), numbers (times), body. */
+val Cinzel: FontFamily get() = Themes.current.display
+val Fraunces: FontFamily get() = Themes.current.numbers
+val Outfit: FontFamily get() = Themes.current.body
+
+val WonderDisplay = FontFamily(
     Font(R.font.cinzel_decorative_regular, FontWeight.Normal),
     Font(R.font.cinzel_decorative_bold, FontWeight.Bold),
 )
 
-val Fraunces = FontFamily(
+val WonderNumbers = FontFamily(
     Font(R.font.fraunces_light, FontWeight.Light),
     Font(R.font.fraunces_regular, FontWeight.Normal),
     Font(R.font.fraunces_semibold, FontWeight.SemiBold),
     Font(R.font.fraunces_italic, FontWeight.Normal, FontStyle.Italic),
 )
 
-val Outfit = FontFamily(
+val WonderBody = FontFamily(
     Font(R.font.outfit_regular, FontWeight.Normal),
     Font(R.font.outfit_medium, FontWeight.Medium),
     Font(R.font.outfit_semibold, FontWeight.SemiBold),
@@ -88,5 +105,8 @@ object Quotes {
         "“Curiouser and curiouser!”",
     )
     val late = "“Oh dear! Oh dear! I shall be too late!”"
-    fun today(): String = all[LocalDate.now().dayOfYear % all.size]
+    fun today(): String {
+        val q = if (Themes.current.id == "wonderland") all else Themes.current.quotes
+        return q[LocalDate.now().dayOfYear % q.size]
+    }
 }

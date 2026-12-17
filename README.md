@@ -60,8 +60,12 @@ Builds are signed with the key in `keystore/` so each new version installs over 
 
 Requires Android 8.0+.
 
+## Themes
+
+Ten animated themes, each with its own world, colours, fonts, clock face and wake-up scene: **Wonderland**, **Campfire**, **Midnight Garage**, **Mission Control**, **Pixel Arcade**, **Sakura Bloom**, **Cotton Candy Sky**, **Mermaid Lagoon**, **Brass & Steam** and **Lantern Night**. Pick one in Settings → Theme.
+
 ## Design
 
 AlarmMEing's look is inspired by Lewis Carroll's *Alice's Adventures in Wonderland* (1865) and *Through the Looking-Glass* (1871), both in the public domain: frosted looking-glass panels, drifting pocket watches (some running backwards), tumbling playing cards, a rabbit-hole vortex, a checkerboard floor, and a grin that sometimes appears. All artwork is original and drawn in code.
 
-Fonts: [Cinzel Decorative](https://fonts.google.com/specimen/Cinzel+Decorative), [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Outfit](https://fonts.google.com/specimen/Outfit), all under the SIL Open Font License (see `licenses/`).
+Fonts are from Google Fonts, under the SIL Open Font License (Special Elite: Apache 2.0); see `licenses/`.

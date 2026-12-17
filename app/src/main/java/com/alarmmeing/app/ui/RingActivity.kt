@@ -1,5 +1,6 @@
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.Themes
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -43,6 +44,7 @@ import com.alarmmeing.app.ui.wonder.Fraunces
 import com.alarmmeing.app.ui.wonder.GlassPill
 import com.alarmmeing.app.ui.wonder.Host
 import com.alarmmeing.app.ui.wonder.HostScene
+import com.alarmmeing.app.ui.wonder.ThemeRingScene
 import com.alarmmeing.app.ui.wonder.GoldButton
 import com.alarmmeing.app.ui.wonder.LocalWonderTime
 import com.alarmmeing.app.ui.wonder.Outfit
@@ -114,6 +116,7 @@ internal fun RingScreen(
 ) {
     val time = LocalWonderTime.current
     val host = Host.of(hostKey)
+    val theme = Themes.current
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -125,10 +128,12 @@ internal fun RingScreen(
                 color = W.gold, modifier = Modifier.goldShimmer(),
             )
             Spacer(Modifier.height(4.dp))
-            Tagline(host.quote, align = TextAlign.Center)
+            Tagline(if (theme.id == "wonderland") host.quote else theme.ringQuote, align = TextAlign.Center)
         }
 
-        if (host != Host.RABBIT) {
+        if (theme.id != "wonderland") {
+            ThemeRingScene(theme, Modifier.size(320.dp))
+        } else if (host != Host.RABBIT) {
             HostScene(host, Modifier.size(320.dp))
         } else Box(Modifier.size(320.dp), contentAlignment = Alignment.TopCenter) {
         // The swinging pocket watch on its chain, with a pulsing halo.
@@ -188,7 +193,7 @@ internal fun RingScreen(
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             GlassPill("Snooze $snoozeMinutes min", onSnooze, modifier = Modifier.fillMaxWidth(), height = 62.dp, fontSize = 18)
-            GoldButton("I’m up!  Dismiss", onDismiss, modifier = Modifier.fillMaxWidth(), height = 72.dp, fontSize = 21)
+            GoldButton(theme.copy.dismiss, onDismiss, modifier = Modifier.fillMaxWidth(), height = 72.dp, fontSize = 21)
         }
     }
 }

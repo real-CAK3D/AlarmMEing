@@ -2,6 +2,7 @@
 
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.G
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -79,8 +80,11 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            // ---------- Theme ----------
+            SectionTitle("Theme", suit = "${G.c}")
+            ThemePicker(s.theme) { id -> set { it.copy(theme = id) } }
             // ---------- Rotation ----------
-            SectionTitle("Every-other-week rotation", suit = "♥\uFE0E")
+            SectionTitle("Every-other-week rotation", suit = "${G.a}")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SwitchRow(
                 "Two-week rotation", s.rotationEnabled,
@@ -130,7 +134,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Skip days ----------
             } }
-            SectionTitle("Skip days", suit = "♣\uFE0E")
+            SectionTitle("Skip days", suit = "${G.d}")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val skips = s.skipDates.filter { !it.isBefore(LocalDate.now()) }.sorted()
             if (skips.isEmpty()) Text("No skip days. Alarms ring as normal.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -146,7 +150,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Sound ----------
             } }
-            SectionTitle("Ringing", suit = "♦\uFE0E")
+            SectionTitle("Ringing", suit = "${G.c}")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             WItem(
                 headlineContent = { Text("Default sound") },
@@ -179,7 +183,7 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
 
             // ---------- Phone settings ----------
             } }
-            SectionTitle("Alarm health", suit = "♠\uFE0E")
+            SectionTitle("Alarm health", suit = "${G.b}")
             GlassGroup { Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val t = tick // re-read after returning from system screens
             val (vol, maxVol) = remember(t) { Health.volume(ctx) }

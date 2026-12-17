@@ -66,8 +66,9 @@ private const val LIFE = 1.1f
 fun SparkleLayer(state: SparkleState, modifier: Modifier = Modifier) {
     val time = LocalWonderTime.current
     val m = rememberTextMeasurer(cacheSize = 8)
-    val glyphs = remember(m) {
-        listOf("♥︎", "♠︎", "♦︎", "♣︎").map { m.measure(AnnotatedString(it), TextStyle(fontSize = 18.sp)) }
+    val themeGlyphs = Themes.current.glyphs
+    val glyphs = remember(m, themeGlyphs) {
+        themeGlyphs.map { m.measure(AnnotatedString(it), TextStyle(fontSize = 18.sp)) }
     }
     Canvas(modifier.fillMaxSize()) {
         val t = time.value

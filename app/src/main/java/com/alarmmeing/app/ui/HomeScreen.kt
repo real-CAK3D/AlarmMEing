@@ -2,6 +2,8 @@
 
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.Themes
+import com.alarmmeing.app.ui.wonder.G
 import androidx.compose.foundation.Canvas
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -168,12 +170,12 @@ private fun HomeHeader(nav: (String) -> Unit, onImport: () -> Unit, onExport: ()
                 Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = W.cream)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("♣\uFE0E  All alarms") }, onClick = { menu = false; nav("alarms") })
-                DropdownMenuItem(text = { Text("♦\uFE0E  Next two weeks") }, onClick = { menu = false; nav("upcoming") })
-                DropdownMenuItem(text = { Text("♥\uFE0E  Calendar alarms") }, onClick = { menu = false; nav("calendar") })
-                DropdownMenuItem(text = { Text("♠\uFE0E  Settings") }, onClick = { menu = false; nav("settings") })
-                DropdownMenuItem(text = { Text("♣\uFE0E  Import (AlarmMEing or Tasker)…") }, onClick = { menu = false; onImport() })
-                DropdownMenuItem(text = { Text("♣\uFE0E  Back up schedule…") }, onClick = { menu = false; onExport() })
+                DropdownMenuItem(text = { Text("${G.d}  All alarms") }, onClick = { menu = false; nav("alarms") })
+                DropdownMenuItem(text = { Text("${G.c}  Next two weeks") }, onClick = { menu = false; nav("upcoming") })
+                DropdownMenuItem(text = { Text("${G.a}  Calendar alarms") }, onClick = { menu = false; nav("calendar") })
+                DropdownMenuItem(text = { Text("${G.b}  Settings") }, onClick = { menu = false; nav("settings") })
+                DropdownMenuItem(text = { Text("${G.d}  Import (AlarmMEing or Tasker)…") }, onClick = { menu = false; onImport() })
+                DropdownMenuItem(text = { Text("${G.d}  Back up schedule…") }, onClick = { menu = false; onExport() })
             }
         }
     }
@@ -190,7 +192,7 @@ internal fun alarmSections(alarms: List<Alarm>, s: AppSettings, filter: WeekMode
     val repeating = alarms.filter { it.date == null }
     val out = mutableListOf<Section>()
     if (!s.rotationEnabled) {
-        if (repeating.isNotEmpty()) out += Section("Your alarms", "♦\uFE0E", repeating.sortedWith(sortKey))
+        if (repeating.isNotEmpty()) out += Section("Your alarms", "${G.c}", repeating.sortedWith(sortKey))
     } else {
         val modes = listOf(WeekMode.WEEK_A, WeekMode.WEEK_B, WeekMode.EVERY).filter { filter == null || it == filter }
         for (m in modes) {
@@ -255,7 +257,7 @@ private fun NextAlarmHero(next: List<Occurrence>, s: AppSettings, now: Long) {
                     Text("NEXT ALARM", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold)
                     Text("Nothing scheduled", fontFamily = Fraunces, fontSize = 24.sp, color = W.text)
                     Spacer(Modifier.height(6.dp))
-                    Tagline("“It’s always six o’clock now.”")
+                    Tagline(Quotes.today())
                 }
             } else {
                 val first = next.first()
@@ -378,7 +380,7 @@ private fun GlassFace(s: AppSettings, today: LocalDate, isBack: Boolean, onClick
                 if (isBack) "NEXT WEEK" else "THIS WEEK", fontFamily = Cinzel, fontWeight = FontWeight.Bold,
                 fontSize = 11.sp, letterSpacing = 2.sp, color = W.gold, modifier = Modifier.weight(1f),
             )
-            Text(if (isBack) "tap to flip back ↺" else "tap to look through ↻", fontFamily = Outfit, fontSize = 11.sp, color = W.textDim.a(0.7f))
+            Text(if (isBack) "tap to flip back ↺" else Themes.current.copy.flipHint, fontFamily = Outfit, fontSize = 11.sp, color = W.textDim.a(0.7f))
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth().height(74.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -445,7 +447,7 @@ internal fun SwipeAlarm(a: Alarm, s: AppSettings, onOpen: () -> Unit, onDelete: 
                     Modifier.fillMaxSize().clip(shape).background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF8E0038), W.rose))).padding(end = 22.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End,
                 ) {
-                    Text("Off with its head!", fontFamily = Fraunces, fontStyle = FontStyle.Italic, fontSize = 17.sp, color = W.cream)
+                    Text(Themes.current.copy.delete, fontFamily = Fraunces, fontStyle = FontStyle.Italic, fontSize = 17.sp, color = W.cream)
                     Spacer(Modifier.width(12.dp))
                     Canvas(Modifier.size(44.dp).graphicsLayer { scaleX = grow; scaleY = grow }) { drawCrown(center, size.width) }
                 }
@@ -471,10 +473,10 @@ internal fun SwipeAlarm(a: Alarm, s: AppSettings, onOpen: () -> Unit, onDelete: 
 private fun PermissionBanner(what: String, onFix: () -> Unit) {
     GlassCard(modifier = Modifier.fillMaxWidth(), tint = W.rose, glow = W.rose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("♠\uFE0E", fontSize = 26.sp, color = W.rose)
+            Text("${G.b}", fontSize = 26.sp, color = W.rose)
             Spacer(Modifier.width(12.dp))
             Text(
-                            "Off with their heads! $what. Your alarms may not be heard.",
+                            "${Themes.current.copy.banner} $what. Your alarms may not be heard.",
                 modifier = Modifier.weight(1f), fontFamily = Outfit, fontSize = 14.sp, color = W.cream,
             )
             Spacer(Modifier.width(8.dp))
@@ -490,8 +492,12 @@ private fun WelcomeCard(nav: (String) -> Unit, onImport: () -> Unit) {
         val m = rememberTextMeasurer(cacheSize = 4)
         val time = LocalWonderTime.current
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Down the rabbit hole", fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = W.gold, modifier = Modifier.weight(1f))
-            Canvas(Modifier.size(54.dp)) { drawDrinkMe(center, size.height * 0.95f, m = m, rotation = 10f * sin(time.value * 1.2f)) }
+            Text(Themes.current.copy.welcome, fontFamily = Cinzel, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = W.gold, modifier = Modifier.weight(1f))
+            if (Themes.current.id == "wonderland") {
+                Canvas(Modifier.size(54.dp)) { drawDrinkMe(center, size.height * 0.95f, m = m, rotation = 10f * sin(time.value * 1.2f)) }
+            } else {
+                com.alarmmeing.app.ui.wonder.ThemeRingScene(Themes.current, Modifier.size(64.dp))
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(
@@ -527,7 +533,7 @@ private fun EmptyState() {
         PocketWatch(Modifier.size(150.dp), live = true)
         Spacer(Modifier.height(12.dp))
         Text("No alarms yet", fontFamily = Fraunces, fontSize = 26.sp, color = W.text)
-        Tagline("“Begin at the beginning…”", align = androidx.compose.ui.text.style.TextAlign.Center)
+        Tagline(Themes.current.copy.empty, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))
         Text("Tap the golden + to add one.", fontFamily = Outfit, fontSize = 14.sp, color = W.textDim)
     }
@@ -570,7 +576,7 @@ private fun ComingUpCard(data: AppData, s: AppSettings, now: Long, nav: (String)
         Spacer(Modifier.height(10.dp))
         if (list.isEmpty()) {
             Text("Nothing rings ${title.lowercase()}.", fontFamily = Outfit, fontSize = 14.sp, color = W.textDim)
-            Tagline("“It’s always six o’clock now.”")
+            Tagline(Quotes.today())
         } else {
             val shown = list.take(6)
             shown.forEachIndexed { i, o ->
@@ -597,7 +603,7 @@ private fun ComingUpCard(data: AppData, s: AppSettings, now: Long, nav: (String)
                         color = if (i == 0) W.gold else W.cream, modifier = Modifier.width(92.dp),
                     )
                     Text(
-                        o.label + when (o.kind) { Kind.CALENDAR -> "  ♥\uFE0E"; Kind.SNOOZE -> "  (snoozed)"; Kind.ALARM -> "" },
+                        o.label + when (o.kind) { Kind.CALENDAR -> "  ${G.a}"; Kind.SNOOZE -> "  (snoozed)"; Kind.ALARM -> "" },
                         fontFamily = Outfit, fontSize = 15.sp, color = W.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -671,7 +677,7 @@ private fun AllAlarmsCard(data: AppData, s: AppSettings, nav: (String) -> Unit) 
     }
     GlassCard(modifier = Modifier.fillMaxWidth(), corner = 30.dp, onClick = { nav("alarms") }, padding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("♣\uFE0E", fontSize = 26.sp, color = W.lavender)
+            Text("${G.d}", fontSize = 26.sp, color = W.lavender)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text("All alarms", fontFamily = Fraunces, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = W.cream)

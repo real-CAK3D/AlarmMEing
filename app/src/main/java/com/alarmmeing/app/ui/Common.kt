@@ -2,6 +2,8 @@
 
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.G
+import com.alarmmeing.app.ui.wonder.Themes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -133,7 +135,7 @@ fun BackTopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Uni
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, suit: String = "♦\uFE0E") {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, suit: String = "${G.c}") {
     OrnateHeader(text, suit, modifier)
 }
 
@@ -183,7 +185,7 @@ fun WeekSelector(value: WeekMode, s: AppSettings, onPick: (WeekMode) -> Unit) {
 /** Days as little playing cards that flip face-up when picked and face-down (card back) when not. */
 @Composable
 fun DayPicker(days: Set<DayOfWeek>, s: AppSettings, onChange: (Set<DayOfWeek>) -> Unit) {
-    val suits = listOf("♥\uFE0E", "♠\uFE0E", "♦\uFE0E", "♣\uFE0E")
+    val suits = Themes.current.glyphs
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Fmt.weekOrder(s).forEachIndexed { i, d ->
             val on = d in days

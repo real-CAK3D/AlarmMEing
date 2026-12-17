@@ -1,5 +1,7 @@
 package com.alarmmeing.app.ui
 
+import com.alarmmeing.app.ui.wonder.Themes
+import com.alarmmeing.app.ui.wonder.G
 import android.Manifest
 import android.net.Uri
 import android.os.Build
@@ -181,7 +183,10 @@ fun App(onImport: () -> Unit, onExport: () -> Unit) {
     val pendingTasker by ImportBus.pending.collectAsState()
     CompositionLocalProvider(LocalSparkles provides sparkles) {
     Box(Modifier.fillMaxSize()) {
-        WonderBackground()
+        // Changing theme cross-fades one world into the next.
+        androidx.compose.animation.Crossfade(Themes.current.id, animationSpec = tween(800), label = "theme") { id ->
+            WonderBackground(themeId = id)
+        }
         // "Drink me" / "Eat me": screens shrink away and grow in.
         AnimatedContent(
             targetState = route,
@@ -242,10 +247,10 @@ private fun TaskerImportDialog(r: TaskerImport.Result, onDone: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Found ${r.alarms.size} alarms (from ${r.setAlarmActions} Set Alarm actions):")
                 if (r.usesRotation) {
-                    Text("♥\uFE0E  ${r.countA} for “$a”", color = W.cream)
-                    Text("♠\uFE0E  ${r.countB} for “$b”", color = W.cream)
+                    Text("${G.a}  ${r.countA} for “$a”", color = W.cream)
+                    Text("${G.b}  ${r.countB} for “$b”", color = W.cream)
                 }
-                if (r.countEvery > 0) Text("♦\uFE0E  ${r.countEvery} every week", color = W.cream)
+                if (r.countEvery > 0) Text("${G.c}  ${r.countEvery} every week", color = W.cream)
                 if (thisWeek != null) Text(
                     "Using your Tasker even/odd weeks, this week is “$thisWeek”. If that's wrong, tap “Swap this week” or fix it in Settings.",
                     color = W.textDim, fontSize = 13.sp,
