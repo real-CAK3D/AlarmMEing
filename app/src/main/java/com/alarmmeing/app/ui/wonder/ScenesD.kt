@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -342,7 +342,7 @@ fun DrawScope.kaleidoRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float,
     val R = d * 0.46f
     val path = Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, R)) }
     drawCircle(Color(0xFF0A0418), R, c)
-    androidx.compose.ui.graphics.drawscope.clipPath(path) { rotate(t * 30f, c) { mandala(c, R * 1.2f, t * 2f) } }
+    clipPath(path) { rotate(t * 30f, c) { mandala(c, R * 1.2f, t * 2f) } }
     drawCircle(Brush.sweepGradient(kaleidoCols + kaleidoCols.first(), c), R, c, style = Stroke(d * 0.025f))
 }
 
