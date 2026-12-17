@@ -65,6 +65,8 @@ fun Modifier.glass(
             onDrawBehind {
                 val t = time.value
                 glowBrush?.let { drawRoundRect(brush = it, cornerRadius = r) }
+                // A smoky base under the frost keeps text readable over busy scenes.
+                drawRoundRect(W.night.a(0.42f * strength), cornerRadius = r)
                 drawRoundRect(brush = fill, cornerRadius = r)
                 drawRoundRect(brush = sheen, cornerRadius = r)
                 drawPoints(grain, PointMode.Points, Color.White.a(0.06f), strokeWidth = dot * 2, cap = StrokeCap.Round)

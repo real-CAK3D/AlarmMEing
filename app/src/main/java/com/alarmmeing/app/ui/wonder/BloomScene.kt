@@ -94,7 +94,7 @@ fun DrawScope.bloomBackground(t: Float, vortex: Float, @Suppress("UNUSED_PARAMET
         drawPath(Path().apply { moveTo(w * 0.26f, h * 0.13f); quadraticTo(w * 0.3f, h * 0.04f, w * 0.42f, h * 0.06f) }, Color(0xFF3B1F2B), style = Stroke(d * 0.01f, cap = StrokeCap.Round))
         drawPath(Path().apply { moveTo(w * 0.45f, h * 0.15f); quadraticTo(w * 0.5f, h * 0.24f, w * 0.6f, h * 0.26f) }, Color(0xFF3B1F2B), style = Stroke(d * 0.01f, cap = StrokeCap.Round))
         blossomSpots.forEachIndexed { i, (x, y) ->
-            blossom(Offset(x * w, y * h), d * (0.028f + (i % 3) * 0.008f), rot = i * 23f + sin(t + i) * 6f)
+            blossom(Offset(x * w, y * h * 0.75f), d * (0.024f + (i % 3) * 0.007f), rot = i * 23f + sin(t + i) * 6f)
         }
     }
     // Falling petals.

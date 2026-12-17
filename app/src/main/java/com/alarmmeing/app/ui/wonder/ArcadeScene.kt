@@ -119,14 +119,15 @@ fun DrawScope.arcadeRing(t: Float, @Suppress("UNUSED_PARAMETER") vortex: Float, 
     val c = center
     // A little stage: blocks scrolling under the hero, who keeps jumping.
     val px = d * 0.022f
-    val groundY = c.y + d * 0.3f
-    val scroll = (t * d * 0.25f) % (px * 16f)
+    val groundY = c.y + d * 0.34f
+    val bp = d * 0.045f
+    val scroll = (t * d * 0.25f) % (bp * 2f)
     var x = -scroll
     while (x < size.width) {
-        drawRect(W.violet, Offset(x, groundY), Size(px * 7.5f, px * 7.5f))
-        drawRect(W.lavender.a(0.6f), Offset(x, groundY), Size(px * 7.5f, px))
-        drawRect(W.dusk, Offset(x + px * 8f, groundY), Size(px * 7.5f, px * 7.5f))
-        x += px * 16f
+        drawRect(W.violet, Offset(x, groundY), Size(bp * 0.95f, bp * 0.95f))
+        drawRect(W.lavender.a(0.7f), Offset(x, groundY), Size(bp * 0.95f, bp * 0.12f))
+        drawRect(W.dusk, Offset(x + bp, groundY), Size(bp * 0.95f, bp * 0.95f))
+        x += bp * 2f
     }
     val jump = abs(sin(t * 3f))
     val heroY = groundY - px * 10f - jump * d * 0.28f
