@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 
 /** Things on the phone that could stop an alarm from being heard. */
 object Health {
-    enum class Kind { NOTIFICATIONS, EXACT, FULL_SCREEN, VOLUME, DND, BATTERY }
+    enum class Kind { NOTIFICATIONS, EXACT, FULL_SCREEN, OVERLAY, VOLUME, DND, BATTERY }
 
     data class Problem(val kind: Kind, val title: String, val detail: String)
 
@@ -36,6 +36,7 @@ object Health {
             if (!Perms.notifications(ctx)) add(Problem(Kind.NOTIFICATIONS, "Notifications are off", "The ringing alarm can't be shown"))
             if (!Perms.exactAlarms(ctx)) add(Problem(Kind.EXACT, "Exact alarms aren't allowed", "Alarms could ring late"))
             if (!Perms.fullScreen(ctx)) add(Problem(Kind.FULL_SCREEN, "Full-screen alarms are off", "The alarm won't show over the lock screen"))
+            if (!Perms.overlay(ctx)) add(Problem(Kind.OVERLAY, "Alarm can't pop up over apps", "Allow \"Appear on top\" for a big Dismiss button"))
         }
         if (volume(ctx).first == 0) add(Problem(Kind.VOLUME, "Alarm volume is off", "Alarms would ring silently"))
         if (dndBlocksAlarms(ctx)) add(Problem(Kind.DND, "Do Not Disturb would silence alarms", "Allow alarms in Do Not Disturb"))

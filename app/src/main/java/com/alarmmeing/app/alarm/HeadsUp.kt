@@ -55,7 +55,7 @@ object HeadsUp {
         if (list.isEmpty()) return
         val change = s.rotationEnabled && tomorrow.dayOfWeek == s.weekStart &&
             Rotation.isWeekA(tomorrow, s) != Rotation.isWeekA(tomorrow.minusDays(1), s)
-        val problems = Health.serious(ctx)
+        val problems = Health.serious(ctx).filter { it.kind != Health.Kind.OVERLAY }
         val wanted = when (s.headsUp) {
             "daily" -> true
             "week" -> change

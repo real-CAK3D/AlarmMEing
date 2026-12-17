@@ -208,6 +208,9 @@ fun SettingsScreen(data: AppData, onBack: () -> Unit) {
             PermRow("Full-screen alarm", "Shows the alarm over the lock screen", Perms.fullScreen(ctx)) {
                 runCatching { ctx.startActivity(Perms.fullScreenIntent(ctx)) }
             }
+            PermRow("Appear on top", "Opens the alarm screen even while you're using your phone", Perms.overlay(ctx)) {
+                runCatching { ctx.startActivity(Perms.overlayIntent(ctx)) }.onFailure { ctx.startActivity(Perms.appDetails(ctx)) }
+            }
             PermRow(
                 "Battery: unrestricted", "Stops Samsung from putting AlarmMEing to sleep (recommended)",
                 Perms.battery(ctx),

@@ -23,6 +23,11 @@ object Perms {
         return ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
     }
 
+    /** "Appear on top": lets the alarm screen open even while the phone is in use. */
+    fun overlay(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
+
+    fun overlayIntent(ctx: Context): Intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg(ctx))
+
     fun battery(ctx: Context): Boolean =
         ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 

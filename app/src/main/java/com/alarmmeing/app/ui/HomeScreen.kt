@@ -137,7 +137,16 @@ fun HomeScreen(data: AppData, nav: (String) -> Unit, onImport: () -> Unit, onExp
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { HomeHeader(nav, onImport, onExport) }
-            if (problems.isNotEmpty()) item { PermissionBanner(problems.joinToString(" · ") { it.title }) { nav("settings") } }
+            if (problems.isNotEmpty()) item {
+                val onlyPopUp = problems.all { it.kind == com.alarmmeing.app.alarm.Health.Kind.OVERLAY }
+                PermissionBanner(
+                    problems.joinToString(" · ") { it.title },
+                    if (onlyPopUp) "Allow \"Appear on top\" so you get a big Dismiss button." else "Your alarms may not be heard.",
+                ) {
+                    if (onlyPopUp) runCatching { ctx.startActivity(com.alarmmeing.app.alarm.Perms.overlayIntent(ctx)) }.onFailure { nav("settings") }
+                    else nav("settings")
+                }
+            }
             if (!s.onboarded && data.alarms.isEmpty()) item { WelcomeCard(nav, onImport) }
             item { NextAlarmHero(next, s, now) }
             if (s.rotationEnabled) item { LookingGlassCard(s, data) }
@@ -470,13 +479,13 @@ internal fun SwipeAlarm(a: Alarm, s: AppSettings, onOpen: () -> Unit, onDelete: 
 }
 
 @Composable
-private fun PermissionBanner(what: String, onFix: () -> Unit) {
+private fun PermissionBanner(what: String, why: String, onFix: () -> Unit) {
     GlassCard(modifier = Modifier.fillMaxWidth(), tint = W.rose, glow = W.rose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${G.b}", fontSize = 26.sp, color = W.rose)
             Spacer(Modifier.width(12.dp))
             Text(
-                            "${Themes.current.copy.banner} $what. Your alarms may not be heard.",
+                            "${Themes.current.copy.banner} $what. $why",
                 modifier = Modifier.weight(1f), fontFamily = Outfit, fontSize = 14.sp, color = W.cream,
             )
             Spacer(Modifier.width(8.dp))

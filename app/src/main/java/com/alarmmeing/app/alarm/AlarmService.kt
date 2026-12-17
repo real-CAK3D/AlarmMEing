@@ -94,12 +94,28 @@ class AlarmService : Service() {
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
         ServiceCompat.startForeground(this, Notifs.ID_RINGING, Notifs.ringing(this, r, s.use24h), type)
 
+        showRingScreen()
         acquireWakeLock(s.autoStopMinutes)
         play(r, s.rampVolume)
         if (r.vibrate) vibrate()
         handler.removeCallbacks(autoStop)
         handler.postDelayed(autoStop, s.autoStopMinutes * 60_000L)
         return START_NOT_STICKY
+    }
+
+    /**
+     * Android only opens the full-screen alarm by itself when the phone is locked or asleep.
+     * While the phone is in use it shows a small pop-up instead, so with "Appear on top"
+     * allowed we open the ring screen ourselves, like the built-in clock does.
+     */
+    private fun showRingScreen() {
+        if (!runCatching { Perms.overlay(this) }.getOrDefault(false)) return
+        runCatching {
+            startActivity(
+                Intent(this, com.alarmmeing.app.ui.RingActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
+            )
+        }
     }
 
     private fun acquireWakeLock(minutes: Int) {

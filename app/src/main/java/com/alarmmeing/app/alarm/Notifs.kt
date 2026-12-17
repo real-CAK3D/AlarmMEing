@@ -98,7 +98,7 @@ object Notifs {
         return NotificationCompat.Builder(ctx, CH_RINGING)
             .setSmallIcon(R.drawable.ic_stat_alarm)
             .setContentTitle(r.label)
-            .setContentText("Alarm · ${Fmt.time(r.atMillis, h24)}")
+            .setContentText("Alarm · ${Fmt.time(r.atMillis, h24)} · tap to open")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -106,8 +106,8 @@ object Notifs {
             .setAutoCancel(false)
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
-            .addAction(0, "Snooze ${r.snoozeMinutes} min", snooze)
             .addAction(0, "Dismiss", dismiss)
+            .addAction(0, "Snooze ${r.snoozeMinutes} min", snooze)
             .build()
     }
 }
